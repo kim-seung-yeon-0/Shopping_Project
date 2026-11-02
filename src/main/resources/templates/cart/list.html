@@ -70,7 +70,8 @@
 					   min="1">
 			</td>
 			<td>
-				<button type="button" th:onclick="updateQuantity([[${item.id}]])">수량 수정</button>
+				<!-- 리터럴 대체(|...|)를 사용해 안전하게 값을 전달 -->
+				<button type="button" th:onclick="|updateQuantity('${item.id}')|">수량 수정</button>
 			</td>
 			<td>
 				<button type="button" class="delete-btn" th:onclick="deleteCartItem([[${item.id}]])">삭제</button>
