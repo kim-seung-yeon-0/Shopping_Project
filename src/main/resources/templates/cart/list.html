@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>장바구니 - Shopping_Project</title>
+	<link rel="stylesheet" th:href="@{/css/common.css}">
+	<style>
+		.cart-container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+		.box { border: 1px solid #ddd; padding: 20px; margin-bottom: 25px; border-radius: 6px; background: #f9f9f9; }
+		table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+		th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+		th { background-color: #f1f1f1; }
+		input[type="number"] { width: 60px; text-align: center; padding: 5px; }
+		button { cursor: pointer; padding: 6px 12px; border-radius: 4px; border: 1px solid #ccc; background: #fff; }
+		button:hover { background: #e2e2e2; }
+		.delete-btn { color: red; border-color: #ffcccc; }
+		.delete-btn:hover { background: #ffeeee; }
+	</style>
+</head>
+<body>
+
+<!-- 헤더 프래그먼트 -->
+<div th:replace="~{fragments/header :: header}"></div>
+
+<!-- 카테고리 내비게이션 프래그먼트 -->
+<div th:replace="~{fragments/category-nav :: categoryNav}"></div>
+
+<!-- 본문 영역 -->
+<div class="cart-container">
+	<h2>🛒 장바구니</h2>
+	
+	<!-- 테스트용 상품 담기 박스 -->
+	<div class="box">
+		<h3>[테스트] 장바구니에 상품 추가하기</h3>
+		<div style="margin-top: 10px;">
+			<label for="productId">상품 ID:</label>
+			<input type="number" id="productId" value="1" min="1">
+			
+			<label for="quantity" style="margin-left: 15px;">수량:</label>
+			<input type="number" id="quantity" value="1" min="1">
+			
+			<button type="button" onclick="addCartItem()" style="margin-left: 15px; background: #333; color: #fff;">장바구니 담기</button>
+		</div>
+	</div>
+	
+	<!-- 장바구니 목록 테이블 -->
+	<h3>내 장바구니 목록</h3>
+	<table>
+		<thead>
+		<tr>
+			<th>장바구니 ID</th>
+			<th>상품 ID</th>
+			<th>수량</th>
+			<th>수량 변경</th>
+			<th>삭제</th>
+		</tr>
+		</thead>
+		<tbody>
+		<tr th:if="${#lists.isEmpty(cartItems)}">
+			<td colspan="5" style="padding: 30px; color: #777;">장바구니가 비어있습니다.</td>
+		</tr>
+		
+		<tr th:each="item : ${cartItems}">
+			<td th:text="${item.id}">1</td>
+			<td th:text="${item.productId}">101</td>
+			<td>
+				<input type="number"
+					   th:id="'qty-' + ${item.id}"
+					   th:value="${item.quantity}"
+					   min="1">
+			</td>
+			<td>
+				<button type="button" th:onclick="updateQuantity([[${item.id}]])">수량 수정</button>
+			</td>
+			<td>
+				<button type="button" class="delete-btn" th:onclick="deleteCartItem([[${item.id}]])">삭제</button>
+			</td>
+		</tr>
+		</tbody>
+	</table>
+</div>
+
+<!-- 푸터 프래그먼트 -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- AJAX 스크립트 -->
+<script>
+	function addCartItem() {
+		const productId = document.getElementById('productId').value;
+		const quantity = document.getElementById('quantity').value;
+		
+		fetch('/cart/add', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: `productId=${productId}&quantity=${quantity}`
+		})
+				.then(response => response.text())
+				.then(msg => {
+					alert(msg);
+					location.reload();
+				})
+				.catch(err => console.error('Error:', err));
+	}
+	
+	function updateQuantity(cartItemId) {
+		const quantity = document.getElementById(`qty-${cartItemId}`).value;
+		
+		fetch(`/cart/update/${cartItemId}`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: `quantity=${quantity}`
+		})
+				.then(response => response.text())
+				.then(msg => {
+					alert(msg);
+					location.reload();
+				})
+				.catch(err => console.error('Error:', err));
+	}
+	
+	function deleteCartItem(cartItemId) {
+		if (!confirm('정말 삭제하시겠습니까?')) return;
+		
+		fetch(`/cart/delete/${cartItemId}`, {
+			method: 'DELETE'
+		})
+				.then(response => response.text())
+				.then(msg => {
+					alert(msg);
+					location.reload();
+				})
+				.catch(err => console.error('Error:', err));
+	}
+</script>
+</body>
+</html>
