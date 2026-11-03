@@ -1,9 +1,8 @@
 package com.example.shopping_project.entity.wishlist; // 본인 프로젝트 패키지 경로에 맞게 수정하세요
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import com.example.shopping_project.entity.memberentity.MemberEntity; // 또는 Member 클래스의 실제 패키지 경로
+import com.example.shopping_project.entity.product.ProductEntity; // Product도 마찬가지 경로 확인
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,7 +21,8 @@ import java.time.LocalDateTime;
                 )
         }
 )
-@Getter @Setter
+@Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Wishlist {
 
@@ -33,18 +33,18 @@ public class Wishlist {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id", nullable = false)
-    private Member member;
+    private MemberEntity member;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
+    private ProductEntity product;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     // 생성 메서드
-    public static Wishlist createWishlist(Member member, Product product) {
+    public static Wishlist createWishlist(MemberEntity member, ProductEntity product) {
         Wishlist wishlist = new Wishlist();
         wishlist.setMember(member);
         wishlist.setProduct(product);

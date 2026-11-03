@@ -1,9 +1,9 @@
 package com.example.shopping_project.service.wishlist; // 본인 프로젝트 패키지 경로에 맞게 수정하세요
 
-import com.example.shopping_project.entity.member.Member;
-import com.example.shopping_project.entity.product.Product;
+import com.example.shopping_project.entity.memberentity.MemberEntity;
+import com.example.shopping_project.entity.product.ProductEntity;
 import com.example.shopping_project.entity.wishlist.Wishlist;
-import com.example.shopping_project.repository.member.MemberRepository;
+import com.example.shopping_project.repository.memberrepository.MemberRepository;
 import com.example.shopping_project.repository.product.ProductRepository;
 import com.example.shopping_project.repository.wishlist.WishlistRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,9 +34,9 @@ public class WishlistService {
             return false; // 찜 해제됨
         } else {
             // 존재하지 않는다면 찜 추가
-            Member member = memberRepository.findById(memberId)
+            MemberEntity member = memberRepository.findById(memberId)
                     .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원입니다."));
-            Product product = productRepository.findById(productId)
+            ProductEntity product = productRepository.findById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 상품입니다."));
 
             Wishlist wishlist = Wishlist.createWishlist(member, product);

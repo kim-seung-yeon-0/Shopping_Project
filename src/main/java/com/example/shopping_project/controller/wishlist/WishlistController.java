@@ -15,14 +15,17 @@ import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
+@RequestMapping("/wishlist") // 공통 주소 설정
 public class WishlistController {
 
     private final WishlistService wishlistService;
 
-//    /**
-//     * 찜하기 토글 API (AJAX 요청 처리)
-//     * 상품 상세 페이지나 목록에서 하트 버튼을 누를 때 호출됩니다.
-//     */
+    // 예시: 브라우저에서 /wishlist 접속했을 때
+    @GetMapping
+    public String wishlistPage() {
+        return "wishlist/list"; // 연결할 HTML 파일 경로
+    }
+
 
     @PostMapping("/api/wishlist/{productId}")
     @ResponseBody
