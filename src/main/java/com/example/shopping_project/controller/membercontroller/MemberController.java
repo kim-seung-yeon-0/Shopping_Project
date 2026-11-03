@@ -55,4 +55,17 @@ public class MemberController {
 
     return "redirect:/";
     }
+
+    // 마이페이지 이동
+    @GetMapping("/mypage")
+    public String mypage(HttpSession session, Model model) {
+        Object loginUser = session.getAttribute("loginUser");
+
+        if(loginUser==null) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute("member", loginUser);;
+        return "member/mypage";
+    }
 }

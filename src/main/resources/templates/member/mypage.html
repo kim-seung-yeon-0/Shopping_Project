@@ -1,10 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="vieprot" content="width=device-width, initial-scale=1.0">
+    <title>PetShop | 마이페이지</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
 </head>
+
 <body>
+<!-- 공통 헤더 -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<!-- 메인 콘텐츠 -->
+<main class="page-container">
+    <div class="auth-container" style="width:600px;">
+        <h1 class="auth-title">마이페이지</h1>
+
+        <div style="margin-bottom:30px;">
+            <table class="table" style="text-align:left;">
+                <tr>
+                    <th style="width: 30%;">아이디</th>
+                    <td th:text="${member.username}">아이디</td>
+                </tr>
+                <tr>
+                    <th>이름</th>
+                    <td th:text="${member.name}">이름</td>
+                </tr>
+                <tr>
+                    <th>이메일</th>
+                    <td th:text="${member.email}">이메일</td>
+                </tr>
+                <tr>
+                    <th>전화번호</th>
+                    <td th:text="${member.phone}">전화번호</td>
+                </tr>
+            </table>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+            <a href="/" class="btn btn-secondary btn-block">메인으로</a>
+            <a href="/logout" class="btn btn-danger btn-block" style="margin-top: 0;">로그아웃</a>
+        </div>
+
+    </div>
+</main>
+
+<!-- 공통 푸터 -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 
 </body>
 </html>
