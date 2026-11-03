@@ -27,7 +27,7 @@ public class CartItemController {
             HttpSession session,
             Model model) {
 
-        // 로그인 미구현 상태이므로 임시로 1번 회원 세션 주입
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 테스트용 id 나중에 삭제할것ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
         if (memberId == null) {
             memberId = 1L;
             session.setAttribute("loginMemberId", memberId);

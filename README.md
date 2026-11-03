@@ -1,4 +1,13 @@
-🛍️ Shopping_Project
+이제 할꺼 임시 상품 등록한 다음에 장바구니에 잘 담기는지 확인
+찜하기 기능 만들기 지금 장바구니 만든거야
+위시리스트 wishlist 만들어야되 
+위시리스트 전에 장바구니부터 제대로 처리하고
+장바구니 cart item
+
+
+
+
+🛍 Shopping_Project
 Java Spring Boot 기반 펫 쇼핑몰 프로젝트
 👥 팀원별 역할 분담
 
