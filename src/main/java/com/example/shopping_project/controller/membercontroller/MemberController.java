@@ -55,4 +55,12 @@ public class MemberController {
 
     return "redirect:/";
     }
+
+    // 장바구니에서 리다이렉트 시킨 주소와 정확히 일치시켜야 합니다!
+//    장바구니 진입시 로그인이 안되어 있다면 다음으로->
+    @GetMapping("/member/login")
+    public String loginPage() {
+        // templates/member/login.html 파일을 화면에 띄워라
+        return "member/login";
+    }
 }

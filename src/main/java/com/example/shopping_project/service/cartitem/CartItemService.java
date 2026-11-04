@@ -1,7 +1,9 @@
 package com.example.shopping_project.service.cartitem;
 
 import com.example.shopping_project.entity.cartitem.CartItemEntity;
+import com.example.shopping_project.entity.productentity.ProductEntity;
 import com.example.shopping_project.repository.cartitem.CartItemRepository;
+import com.example.shopping_project.repository.productrepository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,12 +17,16 @@ import java.util.Optional;
 public class CartItemService {
 
     private final CartItemRepository cartItemRepository;
+    private final ProductRepository productRepository;
 
     /**
      * 장바구니 담기 (이미 담긴 상품이면 수량 추가)
      */
     @Transactional
     public void addCart(Long memberId, Long productId, int quantity) {
+        ProductEntity product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 상품입니다."));
+
         Optional<CartItemEntity> existingItem = cartItemRepository.findByMemberIdAndProductId(memberId, productId);
 
         if (existingItem.isPresent()) {
@@ -29,7 +35,7 @@ public class CartItemService {
         } else {
             CartItemEntity cartItem = new CartItemEntity();
             cartItem.setMemberId(memberId);
-            cartItem.setProductId(productId);
+            cartItem.setProduct(product);
             cartItem.setQuantity(quantity);
             cartItemRepository.save(cartItem);
         }

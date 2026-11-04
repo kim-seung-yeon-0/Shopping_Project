@@ -1,5 +1,6 @@
 package com.example.shopping_project.entity.cartitem;
 
+import com.example.shopping_project.entity.productentity.ProductEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,8 +24,10 @@ public class CartItemEntity {
     @Column(name = "member_id", nullable = false)
     private Long memberId;
 
-    @Column(name = "product_id", nullable = false)
-    private Long productId;
+    // 상품 엔티티와 연관관계 매핑 (HTML에서 item.product 로 접근하기 위함)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "product_id", referencedColumnName = "product_id", nullable = false)
+    private ProductEntity product;
 
     @Column(name = "quantity", nullable = false)
     private Integer quantity = 1;

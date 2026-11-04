@@ -1,7 +1,7 @@
 package com.example.shopping_project.entity.wishlist; // 본인 프로젝트 패키지 경로에 맞게 수정하세요
 
 import com.example.shopping_project.entity.memberentity.MemberEntity; // 또는 Member 클래스의 실제 패키지 경로
-import com.example.shopping_project.entity.product.ProductEntity; // Product도 마찬가지 경로 확인
+import com.example.shopping_project.entity.productentity.ProductEntity; // Product도 마찬가지 경로 확인
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -36,7 +36,11 @@ public class Wishlist {
     private MemberEntity member;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "product_id", nullable = false)
+    @JoinColumn(
+            name = "product_id",
+            referencedColumnName = "product_id", // 👈 ProductEntity에 선언된 실제 기본키 컬럼명(변수명이 아님)을 명시합니다
+            nullable = false
+    )
     private ProductEntity product;
 
     @CreationTimestamp

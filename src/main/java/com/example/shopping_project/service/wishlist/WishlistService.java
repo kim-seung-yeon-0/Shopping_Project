@@ -1,10 +1,10 @@
 package com.example.shopping_project.service.wishlist; // 본인 프로젝트 패키지 경로에 맞게 수정하세요
 
 import com.example.shopping_project.entity.memberentity.MemberEntity;
-import com.example.shopping_project.entity.product.ProductEntity;
+import com.example.shopping_project.entity.productentity.ProductEntity;
 import com.example.shopping_project.entity.wishlist.Wishlist;
 import com.example.shopping_project.repository.memberrepository.MemberRepository;
-import com.example.shopping_project.repository.product.ProductRepository;
+import com.example.shopping_project.repository.productrepository.ProductRepository;
 import com.example.shopping_project.repository.wishlist.WishlistRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
