@@ -1,5 +1,9 @@
 package com.example.shopping_project.entity.order;
 
+import com.example.shopping_project.entity.memberentity.MemberEntity;
+import com.example.shopping_project.entity.productentity.ProductEntity;
+import com.example.shopping_project.entity.order.OrderItem;
+
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -15,12 +19,12 @@ public class Review {
     // 리뷰 작성 회원
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id", nullable = false)
-    private Member member;
+    private MemberEntity member;
 
     // 리뷰 대상 상품
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
+    private ProductEntity product;
 
     // 구매한 주문 상품
     @ManyToOne(fetch = FetchType.LAZY)
@@ -46,6 +50,16 @@ public class Review {
     protected Review() {
     }
 
+    // 리뷰 생성용 생성자
+    public Review(MemberEntity member, ProductEntity product,
+                  OrderItem orderItem, Integer rating, String content) {
+        this.member = member;
+        this.product = product;
+        this.orderItem = orderItem;
+        this.rating = rating;
+        this.content = content;
+    }
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
@@ -57,6 +71,12 @@ public class Review {
         updatedAt = LocalDateTime.now();
     }
 
+    // 리뷰 수정
+    public void updateReview(Integer rating, String content) {
+        this.rating = rating;
+        this.content = content;
+    }
+
     // Getter
     public Long getReviewId() {
         return reviewId;
@@ -66,7 +86,7 @@ public class Review {
         return member;
     }
 
-    public Product getProduct() {
+    public ProductEntity getProduct() {
         return product;
     }
 

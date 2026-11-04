@@ -3,6 +3,7 @@ package com.example.shopping_project.entity.order;
 import com.example.shopping_project.entity.memberentity.MemberEntity;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +28,7 @@ public class Order {
 
     // 총 주문 금액
     @Column(name = "total_price", nullable = false)
-    private Long totalPrice;
+    private BigDecimal totalPrice;
 
     // 주문 상태
     @Enumerated(EnumType.STRING)
@@ -61,7 +62,7 @@ public class Order {
 
     // 주문 생성용 생성자
     public Order(MemberEntity member, String orderNumber,
-                 Long totalPrice, String recipient,
+                 BigDecimal totalPrice, String recipient,
                  String shippingAddress) {
         this.member = member;
         this.orderNumber = orderNumber;
@@ -110,7 +111,7 @@ public class Order {
         return orderNumber;
     }
 
-    public Long getTotalPrice() {
+    public BigDecimal getTotalPrice() {
         return totalPrice;
     }
 
