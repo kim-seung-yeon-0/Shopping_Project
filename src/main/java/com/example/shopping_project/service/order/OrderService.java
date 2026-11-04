@@ -10,7 +10,7 @@ import com.example.shopping_project.entity.order.OrderItem;
 import com.example.shopping_project.entity.productentity.ProductEntity;
 import com.example.shopping_project.repository.order.OrderItemRepository;
 import com.example.shopping_project.repository.order.OrderRepository;
-import com.example.shopping_project.repository.product.ProductRepository;
+import com.example.shopping_project.repository.productrepository.ProductRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
