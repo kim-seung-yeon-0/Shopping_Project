@@ -29,11 +29,36 @@ public class MemberEntity {
     @Column(length = 20)
     private String phone;
 
+    @Column(length = 10)
+    private String zipcode;
+
+    @Column(name = "address", length = 255)
+    private String address;
+
+    @Column(name = "address_detail", length = 255)
+    private String addressDetail;
+
+    @Column(nullable = false, length = 20)
+    private String role = "USER";
+
+    // 회원가입
     public MemberEntity(String username, String password, String name, String email, String phone) {
       this.username = username;
       this.password = password;
       this.name = name;
       this.email = email;
       this.phone = phone;
+      this.role = "USER";
+    }
+
+    // 회원정보 수정
+    public void updateInfo(String email, String phone) {
+        this.email = email;
+        this.phone = phone;
+    }
+
+    // 비밀번호 수정
+    public void changePassword(String password) {
+        this.password = password;
     }
 }
