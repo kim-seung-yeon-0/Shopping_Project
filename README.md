@@ -28,6 +28,9 @@ mysql로 어서 가
 ※추가로 연결할 것 cart/list에서 구매하기->order로 연결
 찜하기 재설정
 
+1104 1319 memberentity 수정됨
+
+뭐 가져와야 했지아 뭐였지 
 
 
 🛍 Shopping_Project
