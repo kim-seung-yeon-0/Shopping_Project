@@ -1,5 +1,6 @@
 package com.example.shopping_project.service.memberservice;
 
+import java.util.List;
 import com.example.shopping_project.dto.memberdto.MemberJoinDto;
 import com.example.shopping_project.dto.memberdto.MemberLoginDto;
 import com.example.shopping_project.entity.memberentity.MemberEntity;
@@ -114,5 +115,10 @@ public class MemberService {
         // DB에 수정 내용 저장
         memberRepository.save(member);
 
+    }
+
+    // 관리자용 전체 회원 목록 조회
+    public List<MemberEntity> getAllMembers() {
+        return memberRepository.findAll();
     }
 }

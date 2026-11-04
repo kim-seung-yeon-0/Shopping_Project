@@ -11,6 +11,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 @Controller
 public class MemberController {
@@ -115,5 +117,21 @@ public class MemberController {
         }
 
         return "redirect:/mypage";
+    }
+
+    // 관리자용 회원 목록 페이지 이동
+    @GetMapping("/admin/member-list")
+    public String adminMemberList(HttpSession session, Model model) {
+
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null || !"ADMIN".equals(loginUser.getRole())) {
+            return "redirect:/";
+        }
+
+        List<MemberEntity> memberList = memberService.getAllMembers();
+        model.addAttribute("members", memberList);
+
+        return "admin/member-list";
     }
 }
