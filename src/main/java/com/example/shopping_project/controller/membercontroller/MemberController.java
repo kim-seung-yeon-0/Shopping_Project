@@ -23,9 +23,16 @@ public class MemberController {
     }
 
     @PostMapping("/signup")
-    public String signup(MemberJoinDto dto) {
-        memberService.join(dto);
-        return "redirect:/";
+    public String signup(MemberJoinDto dto, Model model) {
+
+        try {
+            memberService.join(dto);
+        } catch (IllegalStateException e) {
+            model.addAttribute("errorMessage", e.getMessage());
+            return "member/signup";
+        }
+
+        return "redirect:/login";
     }
 
     // 로그인 페이지
@@ -67,5 +74,46 @@ public class MemberController {
 
         model.addAttribute("member", loginUser);;
         return "member/mypage";
+    }
+
+    // 회원 탈퇴 처리
+    @PostMapping("/delete-member")
+    public String deleteMember(HttpSession session) {
+
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if(loginUser != null) {
+            memberService.deleteMember(loginUser.getUsername());
+            session.invalidate();
+        }
+
+        return "redirect:/";
+    }
+
+    // 회원정보 수정
+    @GetMapping("/mypage/edit")
+    public String editForm(HttpSession session, Model model) {
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if(loginUser == null) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute("member", loginUser);
+        return "member/edit";
+    }
+
+    @PostMapping("/mypage/edit")
+    public String updateMember(String password, String email, String phone, HttpSession session) {
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if(loginUser != null) {
+            memberService.updateMember(loginUser.getUsername(), password, email, phone);
+
+            MemberEntity updateUser = memberService.findByUsername(loginUser.getUsername());
+            session.setAttribute("loginUser", updateUser);
+        }
+
+        return "redirect:/mypage";
     }
 }

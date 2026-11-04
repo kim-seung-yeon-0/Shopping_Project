@@ -21,9 +21,12 @@
         <form action="/signup" method="post">
 
             <!-- 아이디 -->
-            <div calss="form-group">
+            <div class="form-group">
                 <label for="username" class="form-label">아이디</label>
                 <input type="text" id="username" name="username" class="form-control" placeholder="아이디를 입력하세요" required>
+                <div th:if="${errorMessage}" style="color: #dc2626; font-size:13px; margin-top:6px; font-weight:600;" th:text="${errorMessage}">
+                    에러 메세지
+                </div>
             </div>
 
             <!-- 비밀번호 -->
