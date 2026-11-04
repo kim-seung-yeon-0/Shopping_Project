@@ -43,12 +43,12 @@ public class MemberEntity {
 
     // 회원가입
     public MemberEntity(String username, String password, String name, String email, String phone) {
-        this.username = username;
-        this.password = password;
-        this.name = name;
-        this.email = email;
-        this.phone = phone;
-        this.role = "USER";
+      this.username = username;
+      this.password = password;
+      this.name = name;
+      this.email = email;
+      this.phone = phone;
+      this.role = "USER";
     }
 
     // 회원정보 수정

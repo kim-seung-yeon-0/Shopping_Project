@@ -1,5 +1,6 @@
 package com.example.shopping_project.service.memberservice;
 
+import java.util.List;
 import com.example.shopping_project.dto.memberdto.MemberJoinDto;
 import com.example.shopping_project.dto.memberdto.MemberLoginDto;
 import com.example.shopping_project.entity.memberentity.MemberEntity;
@@ -15,6 +16,7 @@ public class MemberService {
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
 
+    // 회원가입
     public void join(MemberJoinDto dto) {
 
         // 아이디 중복 검사
@@ -46,6 +48,29 @@ public class MemberService {
         // DB에 회원 저장
         memberRepository.save(memberEntity);
     }
+
+    // 로그인
+    public MemberEntity login(MemberLoginDto dto) {
+
+        // ID로 회원 검색
+        MemberEntity member = memberRepository.findByUsername(dto.getUsername());
+
+        // 회원이 없으면 로그인 X
+        if(member == null) {
+            return null;
+        }
+
+        // 비밀번호 확인
+        boolean passwordMatch = passwordEncoder.matches(dto.getPassword(), member.getPassword());
+
+        if(!passwordMatch) {
+            return null;
+        }
+
+        return member;
+
+    }
+
     // ID로 회원 찾기
     public MemberEntity findByUsername(String username) {
         return memberRepository.findByUsername(username);
@@ -92,13 +117,8 @@ public class MemberService {
 
     }
 
-    public MemberEntity login(MemberLoginDto dto) {
-        MemberEntity member = memberRepository.findByUsername(dto.getUsername());
-
-        if(member==null || !member.getPassword().equals(dto.getPassword())) {
-            return null;
-        }
-
-        return member;
+    // 관리자용 전체 회원 목록 조회
+    public List<MemberEntity> getAllMembers() {
+        return memberRepository.findAll();
     }
 }
