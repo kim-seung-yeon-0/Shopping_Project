@@ -13,16 +13,11 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "products")
-@Getter
-@Setter
 public class ProductEntity {
 
     @Id
@@ -115,44 +110,87 @@ public class ProductEntity {
         this.isActive = false;
     }
 
+    public Long getProductId() {
+        return productId;
+    }
+
+    public CategoryEntity getCategory() {
+        return category;
+    }
+
     public void setCategory(CategoryEntity category) {
         this.category = category;
+    }
+
+    public String getProductName() {
+        return productName;
     }
 
     public void setProductName(String productName) {
         this.productName = productName;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
     }
 
     public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
+    public Integer getStock() {
+        return stock;
+    }
+
     public void setStock(Integer stock) {
         this.stock = stock;
+    }
+
+    public Integer getSalesCount() {
+        return salesCount;
     }
 
     public void setSalesCount(Integer salesCount) {
         this.salesCount = salesCount;
     }
 
+    public PetType getPetType() {
+        return petType;
+    }
+
     public void setPetType(PetType petType) {
         this.petType = petType;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
     }
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
     }
 
+    public Boolean getIsActive() {
+        return isActive;
+    }
+
     public void setIsActive(Boolean active) {
         isActive = active;
     }
 
-    public Long getId() {
-        return this.productId;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
 }
