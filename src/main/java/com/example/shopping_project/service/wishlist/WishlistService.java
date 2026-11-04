@@ -50,6 +50,11 @@ public class WishlistService {
      */
     @Transactional(readOnly = true)
     public List<Wishlist> getWishlistByMember(Long memberId) {
-        return wishlistRepository.findByMemberId(memberId);
+        return wishlistRepository.findByMember_Id(memberId);
+    }
+
+    @Transactional
+    public void deleteWishlist(Long wishlistId) {
+        wishlistRepository.deleteById(wishlistId);
     }
 }

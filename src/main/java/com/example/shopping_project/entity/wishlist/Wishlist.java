@@ -54,4 +54,6 @@ public class Wishlist {
         wishlist.setProduct(product);
         return wishlist;
     }
+
+    
 }

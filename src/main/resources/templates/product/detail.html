@@ -2,12 +2,44 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title th:text="${product.productName} + ' | PetShop'">상품 상세</title>
-
-    <link rel="stylesheet" th:href="@{/css/common.css}">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	
+	<title th:text="${product.productName} + ' | PetShop'">상품 상세</title>
+	
+	<link rel="stylesheet" th:href="@{/css/common.css}">
+	<style>
+		.quantity-control {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin-bottom: 15px;
+		}
+		.quantity-control input {
+			width: 60px;
+			text-align: center;
+			padding: 5px;
+		}
+		.product-actions {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+			margin-bottom: 15px;
+		}
+		.btn-wish {
+			background-color: #fff;
+			border: 1px solid #dc3545;
+			color: #dc3545;
+			cursor: pointer;
+			padding: 8px 16px;
+			border-radius: 4px;
+			font-weight: bold;
+		}
+		.btn-wish:hover {
+			background-color: #dc3545;
+			color: #fff;
+		}
+	</style>
 </head>
 
 <body>
@@ -19,39 +51,100 @@
 <nav th:replace="~{fragments/category-nav :: categoryNav}"></nav>
 
 <main class="page-container">
-    <p class="crumb">
-        <a th:href="@{/products}">전체상품</a>
-        <span>/</span>
-        <a th:href="@{/products(categoryId=${product.category.categoryId})}"
-           th:text="${product.category.categoryName}">카테고리</a>
-    </p>
-
-    <section class="product-detail">
-        <img class="product-detail-image"
-             th:src="@{${product.imageUrl != null and !#strings.isEmpty(product.imageUrl) ? product.imageUrl : '/images/sample.jpg'}}"
-             th:alt="${product.productName}">
-
-        <div class="product-detail-info">
-            <p class="product-category" th:text="${product.category.categoryName}">사료</p>
-            <h1 th:text="${product.productName}">상품명</h1>
-            <p class="product-price">
-                <span th:text="${#numbers.formatInteger(product.price, 0, 'COMMA')} + '원'">0원</span>
-            </p>
-            <p class="text-muted" th:text="|구분: ${product.petType.label}|">구분</p>
-            <p class="text-muted" th:text="|재고: ${product.stock}개|">재고</p>
-            <p class="product-description" th:text="${product.description}">설명</p>
-
-            <div class="product-actions">
-                <a class="btn btn-primary" th:href="@{/cart}">장바구니로 이동</a>
-                <a class="btn btn-outline" th:href="@{/products(categoryId=${product.category.categoryId})}">같은 카테고리 보기</a>
-            </div>
-            <p class="text-muted">장바구니 담기는 3번 담당, 리뷰는 4번 담당 기능입니다.</p>
-        </div>
-    </section>
+	<p class="crumb">
+		<a th:href="@{/products}">전체상품</a>
+		<span>/</span>
+		<a th:href="@{/products(categoryId=${product.category.categoryId})}"
+		   th:text="${product.category.categoryName}">카테고리</a>
+	</p>
+	
+	<section class="product-detail">
+		<img class="product-detail-image"
+			 th:src="@{${product.imageUrl != null and !#strings.isEmpty(product.imageUrl) ? product.imageUrl : '/images/sample.jpg'}}"
+			 th:alt="${product.productName}">
+		
+		<div class="product-detail-info">
+			<p class="product-category" th:text="${product.category.categoryName}">사료</p>
+			<h1 th:text="${product.productName}">상품명</h1>
+			<p class="product-price">
+				<span th:text="${#numbers.formatInteger(product.price, 0, 'COMMA')} + '원'">0원</span>
+			</p>
+			<p class="text-muted" th:text="|구분: ${product.petType.label}|">구분</p>
+			<p class="text-muted" th:text="|재고: ${product.stock}개|">재고</p>
+			<p class="product-description" th:text="${product.description}">설명</p>
+			
+			<!-- 수량 선택 -->
+			<div class="quantity-control">
+				<label for="quantity">수량:</label>
+				<input type="number" id="quantity" value="1" min="1" th:max="${product.stock}">
+			</div>
+			
+			<!-- 버튼 영역 (장바구니 담기 / 찜하기 / 카테고리 이동) -->
+			<div class="product-actions">
+				<button type="button" class="btn btn-primary" th:onclick="|addCart(${product.productId})|">🛒 장바구니 담기</button>
+				<button type="button" class="btn btn-wish" th:onclick="|toggleWish(${product.productId})|">❤️ 찜하기</button>
+				<a class="btn btn-outline" th:href="@{/products(categoryId=${product.category.categoryId})}">같은 카테고리 보기</a>
+			</div>
+		</div>
+	</section>
 </main>
 
 <!-- 공통 푸터 -->
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<!-- 스크립트 영역: 장바구니 및 찜하기 AJAX 처리 -->
+<script th:inline="javascript">
+	// 1. 장바구니 담기
+	function addCart(productId) {
+		const quantity = document.getElementById('quantity').value;
+		
+		const formData = new FormData();
+		formData.append('productId', productId);
+		formData.append('quantity', quantity);
+		
+		fetch('/cart/add', {
+			method: 'POST',
+			body: formData
+		})
+				.then(response => {
+					if (response.status === 401) {
+						alert('로그인이 필요한 서비스입니다.');
+						location.href = '/member/login';
+						return;
+					}
+					if (response.ok) {
+						if (confirm('장바구니에 담겼습니다. 장바구니로 이동하시겠습니까?')) {
+							location.href = '/cart';
+						}
+					} else {
+						alert('장바구니 담기에 실패했습니다.');
+					}
+				})
+				.catch(error => console.error('Error:', error));
+	}
+	
+	// 2. 찜하기 (위시리스트 토글)
+	function toggleWish(productId) {
+		fetch(`/wishlist/api/wishlist/${productId}`, {
+			method: 'POST'
+		})
+				.then(response => {
+					if (response.status === 401) {
+						alert('로그인이 필요한 서비스입니다.');
+						location.href = '/member/login';
+						return;
+					}
+					return response.json();
+				})
+				.then(data => {
+					if (data && data.success) {
+						alert(data.message); // "위시리스트에 담겼습니다." 또는 "위시리스트에서 취소되었습니다."
+					}
+				})
+				.catch(error => console.error('Error:', error));
+	}
+</script>
+
 <script th:src="@{/js/product.js}"></script>
 </body>
 </html>
