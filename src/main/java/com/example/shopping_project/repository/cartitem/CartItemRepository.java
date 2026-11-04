@@ -12,5 +12,8 @@ public interface CartItemRepository extends JpaRepository<CartItemEntity, Long> 
     List<CartItemEntity> findByMemberId(Long memberId);
 
     // 특정 회원과 상품 조합으로 장바구니 항목 조회 (중복 담기 체크용)
-    Optional<CartItemEntity> findByMemberIdAndProductId(Long memberId, Long productId);
+    Optional<CartItemEntity> findByMemberIdAndProduct_ProductId(
+            Long memberId,
+            Long productId
+    );
 }

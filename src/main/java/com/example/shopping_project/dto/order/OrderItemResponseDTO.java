@@ -4,17 +4,30 @@ import java.math.BigDecimal;
 
 public class OrderItemResponseDTO {
 
+    private Long orderItemId;
+    private Long productId;
     private String productName;
     private BigDecimal unitPrice;
     private Integer quantity;
     private BigDecimal totalPrice;
 
-    public OrderItemResponseDTO(String productName, BigDecimal unitPrice,
+    public OrderItemResponseDTO(Long orderItemId, Long productId,
+                                String productName, BigDecimal unitPrice,
                                 Integer quantity, BigDecimal totalPrice) {
+        this.orderItemId = orderItemId;
+        this.productId = productId;
         this.productName = productName;
         this.unitPrice = unitPrice;
         this.quantity = quantity;
         this.totalPrice = totalPrice;
+    }
+
+    public Long getOrderItemId() {
+        return orderItemId;
+    }
+
+    public Long getProductId() {
+        return productId;
     }
 
     public String getProductName() {

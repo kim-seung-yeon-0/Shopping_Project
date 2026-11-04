@@ -142,10 +142,12 @@
 					<span>최종 결제금액</span>
 					<span id="summary-total-price">0원</span>
 				</div>
-				<button type="button" class="btn btn-primary btn-block py-2 fw-bold" onclick="alert('주문 페이지로 이동합니다.')">구매하기</button>
+				<button type="button" onclick="goToOrder()">
+					구매하기
+				</button>
 			</div>
 		</div>
-	
+
 	</div>
 </main>
 
@@ -236,6 +238,41 @@
 					console.error('Error:', err);
 					alert('오류가 발생했습니다.');
 				});
+	}
+
+	// 선택한 장바구니 상품으로 주문서 이동
+	function goToOrder() {
+
+		const checkedItems = document.querySelectorAll(
+				'.item-checkbox:checked'
+		);
+
+		if (checkedItems.length === 0) {
+			alert('구매할 상품을 선택해주세요.');
+			return;
+		}
+
+		const form = document.createElement('form');
+
+		form.method = 'GET';
+		form.action = '/orders/form';
+
+		checkedItems.forEach(item => {
+
+			const cartItemId = item.id.replace('chk-', '');
+
+			const input = document.createElement('input');
+
+			input.type = 'hidden';
+			input.name = 'cartItemIds';
+			input.value = cartItemId;
+
+			form.appendChild(input);
+		});
+
+		document.body.appendChild(form);
+
+		form.submit();
 	}
 </script>
 </body>

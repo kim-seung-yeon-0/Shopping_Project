@@ -167,6 +167,8 @@ public class OrderService {
         List<OrderItemResponseDTO> itemDTOs =
                 order.getOrderItems().stream()
                         .map(item -> new OrderItemResponseDTO(
+                                item.getOrderItemId(),
+                                item.getProduct().getProductId(),
                                 item.getProductName(),
                                 item.getUnitPrice(),
                                 item.getQuantity(),
