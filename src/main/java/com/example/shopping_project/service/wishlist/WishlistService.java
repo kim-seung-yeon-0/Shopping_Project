@@ -26,7 +26,7 @@ public class WishlistService {
      */
     public boolean toggleWishlist(Long memberId, Long productId) {
         // 이미 찜한 기록이 있는지 확인
-        Wishlist existingWishlist = wishlistRepository.findByMemberIdAndProductId(memberId, productId).orElse(null);
+        Wishlist existingWishlist = wishlistRepository.findByMemberIdAndProduct_ProductId(memberId, productId).orElse(null);
 
         if (existingWishlist != null) {
             // 이미 존재한다면 찜 취소 (삭제)

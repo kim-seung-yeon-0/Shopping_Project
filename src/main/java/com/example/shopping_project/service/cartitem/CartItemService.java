@@ -27,7 +27,7 @@ public class CartItemService {
         ProductEntity product = productRepository.findById(productId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 상품입니다."));
 
-        Optional<CartItemEntity> existingItem = cartItemRepository.findByMemberIdAndProductId(memberId, productId);
+        Optional<CartItemEntity> existingItem = cartItemRepository.findByMemberIdAndProduct_ProductId(memberId, productId);
 
         if (existingItem.isPresent()) {
             CartItemEntity cartItem = existingItem.get();
