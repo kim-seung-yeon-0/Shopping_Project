@@ -2,16 +2,19 @@ package com.example.shopping_project.entity.order;
 
 import com.example.shopping_project.entity.memberentity.MemberEntity;
 import jakarta.persistence.*;
+import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 @Entity
 @Table(name = "orders")
 public class Order {
 
+    // Getter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "order_id")
@@ -98,44 +101,4 @@ public class Order {
         this.orderStatus = orderStatus;
     }
 
-    // Getter
-    public Long getOrderId() {
-        return orderId;
-    }
-
-    public MemberEntity getMember() {
-        return member;
-    }
-
-    public String getOrderNumber() {
-        return orderNumber;
-    }
-
-    public BigDecimal getTotalPrice() {
-        return totalPrice;
-    }
-
-    public OrderStatus getOrderStatus() {
-        return orderStatus;
-    }
-
-    public String getRecipient() {
-        return recipient;
-    }
-
-    public String getShippingAddress() {
-        return shippingAddress;
-    }
-
-    public List<OrderItem> getOrderItems() {
-        return orderItems;
-    }
-
-    public LocalDateTime getOrderedAt() {
-        return orderedAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
 }
