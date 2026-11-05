@@ -43,22 +43,25 @@ public class CartItemController {
         return "cart/list";
     }
 
+
     /**
      * 장바구니 담기 (AJAX 요청용)
      */
     @PostMapping("/add")
     @ResponseBody
     public ResponseEntity<String> addCart(
-            @RequestParam Long productId,
-            @RequestParam(defaultValue = "1") int quantity,
-            @SessionAttribute(name = "loginMemberId", required = false) Long memberId) {
+            @RequestParam("productId") Long productId,
+            @RequestParam(name = "quantity", defaultValue = "1") int quantity,
+            @SessionAttribute(name = "loginUser", required = false) MemberEntity loginUser) {
 
-        // 비로그인 상태일 경우 에러 응답 또는 로그인 유도 메시지 반환
-        if (memberId == null) {
+        // 1. 세션에 loginUser가 없으면 비로그인 상태로 판단
+        if (loginUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인 후 이용해주세요.");
         }
 
-        cartItemService.addCart(memberId, productId, quantity);
+        // 2. loginUser 객체에서 ID를 꺼내서 장바구니 서비스 호출
+        cartItemService.addCart(loginUser.getId(), productId, quantity);
+
         return ResponseEntity.ok("장바구니에 담겼습니다.");
     }
 
