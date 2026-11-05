@@ -2,7 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
 	<meta charset="UTF-8">
-	<title>장바구니 - Shopping_Project</title>
+	<title>장바구니 Shopping_Project</title>
 	<link rel="stylesheet" th:href="@{/css/common.css}">
 	
 	<style>
@@ -63,7 +63,6 @@
 <main class="page-container">
 	<div class="d-flex justify-content-between align-items-center mb-4">
 		<h2 class="section-title m-0">🛒 장바구니</h2>
-		
 	</div>
 	
 	<!-- 비어있을 경우 -->
@@ -89,7 +88,7 @@
 			<div class="cart-item-card" th:each="item : ${cartItems}">
 				<div class="d-flex align-items-center gap-3">
 					<input class="form-check-input item-checkbox" type="checkbox" checked
-						   th:attr="data-price=${item.product.price}, data-quantity=${item.quantity}"
+						   th:attr="data-price=${item.product.price}, data-quantity=${item.quantity}, data-stock=${item.product.stock}"
 						   th:id="'chk-' + ${item.id}" style="width: 20px; height: 20px; cursor: pointer;">
 					
 					<img th:src="${item.product.imageUrl != null ? item.product.imageUrl : '/images/default-product.png'}"
@@ -98,15 +97,18 @@
 						<h5 class="mb-1 fw-semibold" th:text="${item.product.productName}">상품명</h5>
 						<p class="cart-price text-danger mb-0"
 						   th:text="${#numbers.formatInteger(item.product.price, 3, 'COMMA') + '원'}">가격</p>
+						<small class="text-muted" th:text="'재고: ' + ${item.product.stock} + '개'"></small>
 					</div>
 				</div>
 				
 				<!-- 수량 조절 및 삭제 -->
 				<div class="d-flex align-items-center gap-3">
 					<div class="quantity-control">
-						<button type="button" th:onclick="'updateQuantity(' + ${item.id} + ', -1)'">-</button>
-						<input type="text" th:id="'qty-input-' + ${item.id}" th:value="${item.quantity}" readonly>
-						<button type="button" th:onclick="'updateQuantity(' + ${item.id} + ', 1)'">+</button>
+						<button type="button" th:onclick="'changeQuantityByDelta(' + ${item.id} + ', -1, ' + ${item.product.stock} + ')'">-</button>
+						<!-- 💡 수정 포인트: readonly를 제거하고, 직접 입력 후 포커스가 벗어날 때(blur) 또는 엔터(change) 칠 때 반영되도록 수정 -->
+						<input type="number" th:id="'qty-input-' + ${item.id}" th:value="${item.quantity}" min="1" th:max="${item.product.stock}"
+							   th:onchange="'updateQuantityDirect(' + ${item.id} + ', ' + ${item.product.stock} + ')'">
+						<button type="button" th:onclick="'changeQuantityByDelta(' + ${item.id} + ', 1, ' + ${item.product.stock} + ')'">+</button>
 					</div>
 					
 					<form th:action="@{/cart/delete/{id}(id=${item.id})}" method="post" class="m-0">
@@ -116,7 +118,7 @@
 			</div>
 		</div>
 		
-		<!-- 우측: 총 결제금액 요약 박스 (common.css의 order-summary 활용) -->
+		<!-- 우측: 총 결제금액 요약 박스 -->
 		<div class="cart-summary-area">
 			<div class="order-summary">
 				<h5 class="fw-bold mb-3">총 결제금액</h5>
@@ -189,7 +191,7 @@
 				const price = parseFloat(cb.getAttribute('data-price')) || 0;
 				const quantity = parseInt(cb.getAttribute('data-quantity')) || 0;
 				totalCount += 1;
-				totalPrice += price * quantity;
+				totalPrice += (price * quantity);
 			}
 		});
 		
@@ -202,16 +204,39 @@
 		if (summaryTotalPrice) summaryTotalPrice.innerText = totalPrice.toLocaleString() + '원';
 	}
 	
-	// 5. 수량 변경 처리 (AJAX)
-	function updateQuantity(cartItemId, delta) {
+	// 5. 버튼(+ / -)으로 수량 변경할 때
+	function changeQuantityByDelta(cartItemId, delta, maxStock) {
 		const qtyInput = document.getElementById('qty-input-' + cartItemId);
 		if (!qtyInput) return;
 		
 		let currentQty = parseInt(qtyInput.value) || 1;
 		let newQuantity = currentQty + delta;
 		
-		if (newQuantity < 1) {
-			alert('최소 수량은 1개입니다.');
+		sendQuantityUpdate(cartItemId, newQuantity, maxStock);
+	}
+	
+	// 6. 사용자가 수량 입력창에 직접 숫자를 타이핑하고 엔터/포커스 아웃할 때
+	function updateQuantityDirect(cartItemId, maxStock) {
+		const qtyInput = document.getElementById('qty-input-' + cartItemId);
+		if (!qtyInput) return;
+		
+		let newQuantity = parseInt(qtyInput.value);
+		
+		if (isNaN(newQuantity) || newQuantity < 1) {
+			alert('수량은 1개 이상 입력해야 합니다.');
+			window.location.reload(); // 원래 값으로 원복
+			return;
+		}
+		
+		sendQuantityUpdate(cartItemId, newQuantity, maxStock);
+	}
+	
+	// 7. 공통 AJAX 수량 전송 함수
+	function sendQuantityUpdate(cartItemId, newQuantity, maxStock) {
+		// 프론트엔드 재고 초과 1차 차단
+		if (newQuantity > maxStock) {
+			alert('재고 수량보다 많이 담을 수 없습니다. (현재 재고: ' + maxStock + '개)');
+			window.location.reload(); // 원래 값으로 원복
 			return;
 		}
 		
@@ -224,7 +249,10 @@
 					if (response.ok) {
 						window.location.reload();
 					} else {
-						alert('수량 변경에 실패했습니다.');
+						return response.text().then(errorMessage => {
+							alert(errorMessage || '수량 변경에 실패했습니다.');
+							window.location.reload();
+						});
 					}
 				})
 				.catch(err => {

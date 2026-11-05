@@ -113,7 +113,16 @@
 <script th:inline="javascript">
 	// 1. 장바구니 담기
 	function addCart(productId) {
-		const quantity = document.getElementById('quantity').value;
+		const quantityInput = document.getElementById('quantity');
+		const quantity = parseInt(quantityInput.value);
+		const maxStock = parseInt(quantityInput.max); // HTML input의 th:max값(재고) 가져오기
+		
+		// 💡 재고 초과 검증 추가
+		if (quantity > maxStock) {
+			alert('재고 수량보다 많이 담을 수 없습니다. (현재 재고: ' + maxStock + '개)');
+			quantityInput.value = maxStock; // 최대 재고값으로 자동 보정
+			return;
+		}
 		
 		const formData = new FormData();
 		formData.append('productId', productId);
@@ -134,10 +143,16 @@
 							location.href = '/cart';
 						}
 					} else {
-						alert('장바구니 담기에 실패했습니다.');
+						// 💡 서버에서 보낸 에러 메시지(예: 재고 부족)가 있다면 알림창으로 출력
+						return response.text().then(errorMessage => {
+							alert(errorMessage || '장바구니 담기에 실패했습니다.');
+						});
 					}
 				})
-				.catch(error => console.error('Error:', error));
+				.catch(error => {
+					console.error('Error:', error);
+					alert('오류가 발생했습니다.');
+				});
 	}
 	
 	// 2. 찜하기 (위시리스트 토글)
