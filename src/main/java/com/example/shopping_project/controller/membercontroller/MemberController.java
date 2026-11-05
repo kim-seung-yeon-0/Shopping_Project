@@ -7,9 +7,12 @@ import com.example.shopping_project.service.memberservice.MemberService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
+import org.springframework.stereotype.Repository;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.List;
 
@@ -120,7 +123,7 @@ public class MemberController {
     }
 
     // 관리자용 회원 목록 페이지 이동
-    @GetMapping("/admin/member-list")
+    @GetMapping("/admin/members")
     public String adminMemberList(HttpSession session, Model model) {
 
         MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
@@ -135,11 +138,11 @@ public class MemberController {
         return "admin/member-list";
     }
 
-    // 장바구니에서 리다이렉트 시킨 주소와 정확히 일치시켜야 합니다!
-//    장바구니 진입시 로그인이 안되어 있다면 다음으로->
-    @GetMapping("/member/login")
-    public String loginPage() {
-        // templates/member/login.html 파일을 화면에 띄워라
-        return "member/login";
+    // ID 중복 확인 메세지
+    @GetMapping("/members/check-id")
+    @ResponseBody
+    public boolean checkId(@RequestParam("username") String username) {
+        return memberService.checkUsernameDuplicate(username);
+
     }
 }

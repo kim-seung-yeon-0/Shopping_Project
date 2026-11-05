@@ -121,4 +121,9 @@ public class MemberService {
     public List<MemberEntity> getAllMembers() {
         return memberRepository.findAll();
     }
+
+    // ID 중복 관련 메서드
+    public boolean checkUsernameDuplicate(String username) {
+        return memberRepository.existsByUsername(username);
+    }
 }

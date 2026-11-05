@@ -23,27 +23,38 @@
             <button type="submit">검색</button>
         </form>
 
-        <!-- 회원 메뉴 -->
+        <!-- 회원 메뉴(261104 수정 : 일반회원과 관리자 상단에 있는 메뉴 분리) -->
         <nav class="header-menu" aria-label="회원 메뉴">
 
-            <!-- 로그인 안되어있을때 만듦(261103) -->
-            <div th:if="${session.loginUser == null}" style="display:inline;">
+            <!-- 로그인 안되어있을때(261103 수정) -->
+            <div th:if="${session.loginUser == null}" style="display:flex; align-items:center; gap:18px;">
                 <a th:href="@{/login}">로그인</a>
                 <a th:href="@{/signup}">회원가입</a>
             </div>
 
-            <!-- 로그인 되었을때 만듦(261103) -->
-            <div th:if="${session.loginUser != null}" style="display:inline;">
-                <a th:href="@{/mypage}" style="margin-right:10px; text-decoration:none; color:inherit;">
-                <span th:text="${session.loginUser.name + '님'}">사용자님</span>
+            <!-- 로그인 되었을때(261104 수정) -->
+            <div th:if="${session.loginUser != null}" style="display:flex; align-items:center; gap:18px;">
+
+                <!-- 일반회원과 관리자 이름 -->
+                <a th:href="@{/mypage}" style="text-decoration:none; color:inherit;">
+                    <span th:text="${session.loginUser.name + '님'}">사용자님</span>
                 </a>
-                <a th:href="@{/logout}">로그아웃</a>
+
+                <!-- 관리자 전용 메뉴 -->
+                <th:block th:if="${session.loginUser.role == 'ADMIN'}">
+                    <a th:href="@{/logout}">로그아웃</a>
+                    <a th:href="@{/admin/products/new}" style="color: #2563eb; font-weight: bold;">상품등록</a>
+                    <a th:href="@{/admin/members}">회원관리</a>
+                    <a th:href="@{/admin/orders}">전체 주문 관리</a>
+                </th:block>
+
+                <!-- 일반 회원 메뉴 -->
+                <th:block th:if="${session.loginUser.role == 'USER'}">
+                    <a th:href="@{/logout}">로그아웃</a>
+                    <a th:href="@{/cart}">장바구니</a>
+                    <a th:href="@{/orders}">주문내역</a>
+                </th:block>
             </div>
-
-            <!-- 공통 메뉴 -->
-            <a th:href="@{/cart}">장바구니</a>
-            <a th:href="@{/orders}">주문내역</a>
-
         </nav>
     </div>
 </header>
