@@ -1,4 +1,4 @@
-🛍️ Shopping_Project
+🛍 Shopping_Project
 Java Spring Boot 기반 펫 쇼핑몰 프로젝트
 👥 팀원별 역할 분담
 
