@@ -30,7 +30,7 @@ public class CartItemController {
 
         // 1. 로그인이 되어있지 않다면(세션에 loginUser가 없다면) 로그인 페이지로 이동
         if (loginUser == null) {
-            return "redirect:/member/login";
+            return "redirect:/login";
         }
 
         // 2. 로그인된 MemberEntity 객체에서 회원 PK(ID) 추출
@@ -83,20 +83,5 @@ public class CartItemController {
         return "redirect:/cart";
     }
 
-    // 테스트용 즉시 담기 링크 처리 (GET 방식)
-    @GetMapping("/add-test")
-    public String addTestCart(@RequestParam("productId") Long productId, HttpSession session) {
-        // 1. 로그인 세션 확인
-        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
-        if (loginUser == null) {
-            return "redirect:/member/login";
-        }
 
-        // 2. [임시] 장바구니에 상품을 담는 비즈니스 로직 실행
-        // (실제 사용하시는 cartService.addCart(...) 등과 연동하시면 됩니다)
-         cartItemService.addCart(loginUser.getId(), productId, 1);
-         cartItemService.addCart(loginUser.getId(), productId, 2);
-        // 3. 담은 후 장바구니 목록 페이지로 이동
-        return "redirect:/cart/list";
-    }
 }

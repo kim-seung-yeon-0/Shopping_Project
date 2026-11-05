@@ -33,7 +33,7 @@ public class WishlistController {
 
         // 로그인이 되어있지 않다면 로그인 페이지로 리다이렉트 (장바구니와 동일한 방식)
         if (loginUser == null) {
-            return "redirect:/member/login";
+            return "redirect:/login";
         }
 
         Long memberId = loginUser.getId();
@@ -76,7 +76,7 @@ public class WishlistController {
             @SessionAttribute(name = "loginUser", required = false) MemberEntity loginUser) {
 
         if (loginUser == null) {
-            return "redirect:/member/login";
+            return "redirect:/login";
         }
 
         wishlistService.deleteWishlist(wishlistId);
