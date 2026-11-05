@@ -149,22 +149,6 @@ public class MemberController {
         return "redirect:/mypage/member";
     }
 
-    // 관리자용 회원 목록 페이지 이동
-    @GetMapping("/admin/members")
-    public String adminMemberList(HttpSession session, Model model) {
-
-        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
-
-        if (loginUser == null || !"ADMIN".equals(loginUser.getRole())) {
-            return "redirect:/";
-        }
-
-        List<MemberEntity> memberList = memberService.getAllMembers();
-        model.addAttribute("members", memberList);
-
-        return "admin/member-list";
-    }
-
     // ID 중복 확인 메세지
     @GetMapping("/members/check-id")
     @ResponseBody
