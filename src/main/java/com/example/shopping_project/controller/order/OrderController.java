@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 import java.util.HashSet;
@@ -188,5 +189,35 @@ public class OrderController {
         model.addAttribute("reviewedProductIds", reviewedProductIds);
 
         return "order/order-detail";
+    }
+
+    // 주문 취소
+    @PostMapping("/{orderId}/cancel")
+    public String cancelOrder(@PathVariable Long orderId,
+                              HttpSession session,
+                              RedirectAttributes redirectAttributes) {
+
+        MemberEntity loginUser =
+                (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            orderService.cancelOrder(orderId, loginUser.getId());
+
+            redirectAttributes.addFlashAttribute(
+                    "message", "주문이 취소되었습니다."
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", e.getMessage()
+            );
+        }
+
+        return "redirect:/orders/" + orderId;
     }
 }

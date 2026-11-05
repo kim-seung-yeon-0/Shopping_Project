@@ -7,6 +7,7 @@ import com.example.shopping_project.dto.order.OrderResponseDTO;
 import com.example.shopping_project.entity.memberentity.MemberEntity;
 import com.example.shopping_project.entity.order.Order;
 import com.example.shopping_project.entity.order.OrderItem;
+import com.example.shopping_project.entity.order.OrderStatus;
 import com.example.shopping_project.entity.productentity.ProductEntity;
 import com.example.shopping_project.repository.order.OrderItemRepository;
 import com.example.shopping_project.repository.order.OrderRepository;
@@ -159,6 +160,40 @@ public class OrderService {
                         new IllegalArgumentException("주문 내역을 찾을 수 없습니다."));
 
         return convertToDTO(order);
+    }
+
+    // 주문 취소
+    public void cancelOrder(Long orderId, Long memberId) {
+
+        // 로그인한 회원 조회
+        MemberEntity member =
+                entityManager.getReference(MemberEntity.class, memberId);
+
+        // 본인의 주문인지 확인
+        Order order = orderRepository.findByOrderIdAndMember(orderId, member)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("주문 내역을 찾을 수 없습니다."));
+
+        // 주문 상태 확인
+        if (order.getOrderStatus() != OrderStatus.ORDERED) {
+            throw new IllegalArgumentException(
+                    "주문 접수 상태에서만 취소할 수 있습니다.");
+        }
+
+        // 주문 상품 재고 복구
+        for (OrderItem item : order.getOrderItems()) {
+
+            ProductEntity product = item.getProduct();
+
+            if (product == null) {
+                throw new IllegalStateException("상품 정보를 찾을 수 없습니다.");
+            }
+
+            product.setStock(product.getStock() + item.getQuantity());
+        }
+
+        // 주문 상태 변경
+        order.changeOrderStatus(OrderStatus.CANCELLED);
     }
 
     // Entity를 DTO로 변환
