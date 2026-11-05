@@ -93,31 +93,39 @@ CREATE TABLE IF NOT EXISTS cart_items (
 
 -- =========================================================
 -- 5. 주문
--- order_status: PENDING / PAID / SHIPPING / COMPLETED / CANCELLED
+-- order_status: ORDERED / PREPARING / SHIPPING / COMPLETED / CANCELLED
 -- =========================================================
 CREATE TABLE IF NOT EXISTS orders (
-    order_id         BIGINT AUTO_INCREMENT PRIMARY KEY,
-    member_id        BIGINT NOT NULL,
-    order_number     VARCHAR(40) NOT NULL UNIQUE,
+                                      order_id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                      member_id        BIGINT NOT NULL,
+                                      order_number     VARCHAR(40) NOT NULL UNIQUE,
     total_price      DECIMAL(12, 2) NOT NULL,
-    order_status     VARCHAR(20) NOT NULL DEFAULT 'PENDING',
-    recipient_name   VARCHAR(50) NOT NULL,
-    recipient_phone  VARCHAR(20) NOT NULL,
-    zipcode          VARCHAR(10),
-    address          VARCHAR(255) NOT NULL,
-    address_detail   VARCHAR(255),
-    request_note     VARCHAR(500),
+    order_status     VARCHAR(20) NOT NULL DEFAULT 'ORDERED',
+    recipient        VARCHAR(50) NOT NULL,
+    shipping_address VARCHAR(255) NOT NULL,
     ordered_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                                   ON UPDATE CURRENT_TIMESTAMP,
+    ON UPDATE CURRENT_TIMESTAMP,
+
     CONSTRAINT fk_orders_member
-        FOREIGN KEY (member_id) REFERENCES members(member_id),
-    CONSTRAINT chk_orders_total_price CHECK (total_price >= 0),
-    CONSTRAINT chk_orders_status CHECK (
-        order_status IN ('PENDING', 'PAID', 'SHIPPING', 'COMPLETED', 'CANCELLED')
+    FOREIGN KEY (member_id) REFERENCES members(member_id),
+
+    CONSTRAINT chk_orders_total_price
+    CHECK (total_price >= 0),
+
+    CONSTRAINT chk_orders_status
+    CHECK (
+              order_status IN (
+              'ORDERED',
+              'PREPARING',
+              'SHIPPING',
+              'COMPLETED',
+              'CANCELLED'
+                              )
     ),
+
     INDEX idx_orders_member_date (member_id, ordered_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- =========================================================
@@ -128,7 +136,7 @@ CREATE TABLE IF NOT EXISTS order_items (
     order_item_id    BIGINT AUTO_INCREMENT PRIMARY KEY,
     order_id         BIGINT NOT NULL,
     product_id       BIGINT,
-    product_name     VARCHAR(150) NOT NULL,
+    product_name     VARCHAR(255) NOT NULL,
     unit_price       DECIMAL(12, 2) NOT NULL,
     quantity         INT NOT NULL,
     created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

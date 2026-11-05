@@ -7,10 +7,13 @@ import com.example.shopping_project.dto.order.OrderResponseDTO;
 import com.example.shopping_project.entity.memberentity.MemberEntity;
 import com.example.shopping_project.entity.order.Order;
 import com.example.shopping_project.entity.order.OrderItem;
+import com.example.shopping_project.entity.order.OrderStatus;
 import com.example.shopping_project.entity.productentity.ProductEntity;
 import com.example.shopping_project.repository.order.OrderItemRepository;
 import com.example.shopping_project.repository.order.OrderRepository;
 import com.example.shopping_project.repository.productrepository.ProductRepository;
+import com.example.shopping_project.dto.order.AdminOrderResponseDTO;
+import com.example.shopping_project.dto.order.AdminOrderDetailDTO;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -161,6 +164,108 @@ public class OrderService {
         return convertToDTO(order);
     }
 
+    // 주문 취소
+    public void cancelOrder(Long orderId, Long memberId) {
+
+        // 로그인한 회원 조회
+        MemberEntity member =
+                entityManager.getReference(MemberEntity.class, memberId);
+
+        // 본인의 주문인지 확인
+        Order order = orderRepository.findByOrderIdAndMember(orderId, member)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("주문 내역을 찾을 수 없습니다."));
+
+        // 주문 상태 확인
+        if (order.getOrderStatus() != OrderStatus.ORDERED) {
+            throw new IllegalArgumentException(
+                    "주문 접수 상태에서만 취소할 수 있습니다.");
+        }
+
+        // 주문 상품 재고 복구
+        for (OrderItem item : order.getOrderItems()) {
+
+            ProductEntity product = item.getProduct();
+
+            if (product == null) {
+                throw new IllegalStateException("상품 정보를 찾을 수 없습니다.");
+            }
+
+            product.setStock(product.getStock() + item.getQuantity());
+        }
+
+        // 주문 상태 변경
+        order.changeOrderStatus(OrderStatus.CANCELLED);
+    }
+    // 관리자용 전체 주문 내역 조회
+    @Transactional(readOnly = true)
+    public List<AdminOrderResponseDTO> getAllOrderList() {
+
+        List<Order> orders =
+                orderRepository.findAllByOrderByOrderedAtDesc();
+
+        return orders.stream()
+                .map(order -> new AdminOrderResponseDTO(
+                        order.getOrderId(),
+                        order.getOrderNumber(),
+                        order.getMember().getName(),
+                        order.getRecipient(),
+                        order.getTotalPrice(),
+                        order.getOrderStatus(),
+                        order.getOrderedAt()
+                ))
+                .collect(Collectors.toList());
+    }
+
+    // 관리자용 주문 상태별 조회
+    @Transactional(readOnly = true)
+    public List<AdminOrderResponseDTO> getOrderListByStatus(OrderStatus status) {
+
+        List<Order> orders =
+                orderRepository.findByOrderStatusOrderByOrderedAtDesc(status);
+
+        return orders.stream()
+                .map(order -> new AdminOrderResponseDTO(
+                        order.getOrderId(),
+                        order.getOrderNumber(),
+                        order.getMember().getName(),
+                        order.getRecipient(),
+                        order.getTotalPrice(),
+                        order.getOrderStatus(),
+                        order.getOrderedAt()
+                ))
+                .collect(Collectors.toList());
+    }
+
+    // 관리자용 주문번호 검색
+    @Transactional(readOnly = true)
+    public List<AdminOrderResponseDTO> searchOrders(
+            String keyword, OrderStatus status) {
+
+        List<Order> orders;
+
+        if (status == null) {
+            orders = orderRepository
+                    .findByOrderNumberContainingIgnoreCaseOrderByOrderedAtDesc(keyword);
+        } else {
+            orders = orderRepository
+                    .findByOrderStatusAndOrderNumberContainingIgnoreCaseOrderByOrderedAtDesc(
+                            status, keyword
+                    );
+        }
+
+        return orders.stream()
+                .map(order -> new AdminOrderResponseDTO(
+                        order.getOrderId(),
+                        order.getOrderNumber(),
+                        order.getMember().getName(),
+                        order.getRecipient(),
+                        order.getTotalPrice(),
+                        order.getOrderStatus(),
+                        order.getOrderedAt()
+                ))
+                .collect(Collectors.toList());
+    }
     // Entity를 DTO로 변환
     private OrderResponseDTO convertToDTO(Order order) {
 
@@ -186,5 +291,77 @@ public class OrderService {
                 order.getOrderedAt(),
                 itemDTOs
         );
+    }
+
+    // 관리자용 주문 상세 조회
+    @Transactional(readOnly = true)
+    public AdminOrderDetailDTO getAdminOrderDetail(Long orderId) {
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("주문 내역을 찾을 수 없습니다."));
+
+        List<OrderItemResponseDTO> itemDTOs =
+                order.getOrderItems().stream()
+                        .map(item -> new OrderItemResponseDTO(
+                                item.getOrderItemId(),
+                                item.getProduct().getProductId(),
+                                item.getProductName(),
+                                item.getUnitPrice(),
+                                item.getQuantity(),
+                                item.getTotalPrice()
+                        ))
+                        .collect(Collectors.toList());
+
+        return new AdminOrderDetailDTO(
+                order.getOrderId(),
+                order.getOrderNumber(),
+                order.getMember().getName(),
+                order.getRecipient(),
+                order.getShippingAddress(),
+                order.getTotalPrice(),
+                order.getOrderStatus(),
+                order.getOrderedAt(),
+                itemDTOs
+        );
+    }
+
+    // 관리자용 주문 상태 변경
+    public void updateOrderStatus(Long orderId, OrderStatus newStatus) {
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("주문 내역을 찾을 수 없습니다."));
+
+        OrderStatus currentStatus = order.getOrderStatus();
+
+        if (newStatus == null) {
+            throw new IllegalArgumentException("변경할 주문 상태를 선택해주세요.");
+        }
+
+        if (currentStatus == OrderStatus.CANCELLED) {
+            throw new IllegalArgumentException("취소된 주문은 변경할 수 없습니다.");
+        }
+
+        if (currentStatus == OrderStatus.COMPLETED) {
+            throw new IllegalArgumentException("배송 완료된 주문은 변경할 수 없습니다.");
+        }
+
+        boolean validTransition =
+                (currentStatus == OrderStatus.ORDERED
+                        && newStatus == OrderStatus.PREPARING)
+                        ||
+                        (currentStatus == OrderStatus.PREPARING
+                                && newStatus == OrderStatus.SHIPPING)
+                        ||
+                        (currentStatus == OrderStatus.SHIPPING
+                                && newStatus == OrderStatus.COMPLETED);
+
+        if (!validTransition) {
+            throw new IllegalArgumentException(
+                    "현재 주문 상태에서 변경할 수 없는 상태입니다.");
+        }
+
+        order.changeOrderStatus(newStatus);
     }
 }
