@@ -52,9 +52,13 @@ public class MemberEntity {
     }
 
     // 회원정보 수정
-    public void updateInfo(String email, String phone) {
+    public void updateInfo(String email, String phone,
+                           String zipcode, String address, String addressDetail) {
         this.email = email;
         this.phone = phone;
+        this.zipcode = zipcode;
+        this.address = address;
+        this.addressDetail = addressDetail;
     }
 
     // 비밀번호 수정

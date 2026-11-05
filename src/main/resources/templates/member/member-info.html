@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetShop | 회원 정보 조회</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+</head>
+
+<body>
+
+<!-- 공통 헤더 -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<!-- 메인 콘텐츠 -->
+<main class="page-container">
+
+    <div style="display: flex; max-width: 1200px; margin: 0 auto; gap: 30px; align-items: flex-start;">
+
+        <!-- 왼쪽 메뉴 -->
+        <div style="width: 250px; background: #f8f9fa; padding: 25px 20px; border-radius: 8px; border: 1px solid #eee;">
+
+            <h3 style="margin-bottom: 20px; font-size: 18px; color: #333;">
+                MY 쇼핑
+            </h3>
+
+            <ul style="list-style: none; padding: 0; line-height: 2.5; font-size: 14px;">
+
+                <li><a href="" style="color: #555;">주문목록 / 배송조회</a></li> <!-- 연동해야함 -->
+                <li><a href="" style="color: #555;">관심상품 (찜)</a></li> <!-- 연동해야함 -->
+                <li><a th:href="@{/mypage/reviews}" style="color: #555;">상품평 관리</a></li> <!-- 연동해야함 -->
+
+                <li style="border-top: 1px solid #ddd; margin: 10px 0;"></li>
+
+                <li><a th:href="@{/mypage/member}" style="color: #2563eb; font-weight: bold;">회원 정보 조회</a></li>
+                <li><a th:href="@{/mypage/address}" style="color: #555;">배송주소록 관리</a></li>
+
+            </ul>
+        </div>
+
+        <!-- 오른쪽 회원 정보 영역 -->
+        <div style="flex-grow: 1; background: #fff; padding: 40px; border: 1px solid #eee; border-radius: 8px;">
+
+            <h1 class="section-title" style="font-size: 24px; margin-bottom: 25px;">
+                회원 정보 조회
+            </h1>
+
+            <p style="color: #777; font-size: 14px; margin-bottom: 25px;">
+                회원님의 기본 정보를 확인할 수 있습니다.
+            </p>
+
+            <!-- 회원 정보 테이블 -->
+            <table class="table" style="text-align: left;">
+
+                <tr>
+                    <th style="width: 25%;">아이디</th>
+                    <td th:text="${member.username}">아이디</td>
+                </tr>
+
+                <tr>
+                    <th>이름</th>
+                    <td th:text="${member.name}">이름</td>
+                </tr>
+
+                <tr>
+                    <th>이메일</th>
+                    <td th:text="${member.email}">이메일</td>
+                </tr>
+
+                <tr>
+                    <th>전화번호</th>
+                    <td th:text="${member.phone}">전화번호</td>
+                </tr>
+
+            </table>
+
+            <!-- 회원 정보 수정 버튼 -->
+            <div style="text-align: right; margin-top: 25px;">
+
+                <a th:href="@{/mypage/edit}" class="btn btn-primary"
+                   style="padding: 10px 20px;">
+                    회원 정보 수정
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+<!-- 공통 푸터 -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

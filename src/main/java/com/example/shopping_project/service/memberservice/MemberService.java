@@ -85,7 +85,9 @@ public class MemberService {
     }
 
     // 회원 정보 수정
-    public void updateMember(String username, String password, String email, String phone) {
+    public void updateMember(String username, String password, String email,
+                             String phone, String zipcode, String address,
+                             String addressDetail) {
 
         MemberEntity member = memberRepository.findByUsername(username);
 
@@ -100,8 +102,8 @@ public class MemberService {
             throw new IllegalStateException("이미 사용 중인 이메일입니다.");
         }
 
-        // 이메일과 전화번호 수정
-        member.updateInfo(email, phone);
+        // 이메일, 전화번호, 주소 수정
+        member.updateInfo(email, phone, zipcode, address, addressDetail);
 
         // 비밀번호를 입력한 경우에만 변경
         if(password != null && !password.trim().isEmpty()) {
@@ -109,12 +111,10 @@ public class MemberService {
             String encodePassword = passwordEncoder.encode(password);
 
             member.changePassword(encodePassword);
-
         }
 
         // DB에 수정 내용 저장
         memberRepository.save(member);
-
     }
 
     // 관리자용 전체 회원 목록 조회
