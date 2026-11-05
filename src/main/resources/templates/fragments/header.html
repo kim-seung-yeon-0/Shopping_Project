@@ -43,16 +43,16 @@
                 <!-- 관리자 전용 메뉴 -->
                 <th:block th:if="${session.loginUser.role == 'ADMIN'}">
                     <a th:href="@{/logout}">로그아웃</a>
-                    <a th:href="" style="color: #2563eb; font-weight: bold;">상품관리</a> <!-- 연동해야함 -->
-                    <a th:href="">주문관리</a> <!-- 연동해야함 -->
+                    <a th:href="@{#}" style="color: #2563eb; font-weight: bold;">상품관리</a> <!-- 임시로 # 처리 -->
+                    <a th:href="@{#}">주문관리</a> <!-- 임시로 # 처리 -->
                     <a th:href="@{/admin/members}">고객관리</a>
                 </th:block>
 
                 <!-- 일반 회원 메뉴 -->
                 <th:block th:if="${session.loginUser.role == 'USER'}">
                     <a th:href="@{/logout}">로그아웃</a>
-                    <a th:href="">장바구니</a>
-                    <a th:href="">주문내역</a>
+                    <a th:href="@{#}">장바구니</a> <!-- 임시로 # 처리 -->
+                    <a th:href="@{#}">주문내역</a> <!-- 임시로 # 처리 -->
                 </th:block>
             </div>
         </nav>
