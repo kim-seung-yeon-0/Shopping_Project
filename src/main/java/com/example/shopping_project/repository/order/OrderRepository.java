@@ -17,4 +17,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     // 특정 회원의 특정 주문 조회
     Optional<Order> findByOrderIdAndMember(Long orderId, MemberEntity member);
+
+    // 전체 회원의 주문 내역 조회 (최신순)
+    List<Order> findAllByOrderByOrderedAtDesc();
 }

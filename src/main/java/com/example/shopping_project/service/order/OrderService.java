@@ -12,6 +12,7 @@ import com.example.shopping_project.entity.productentity.ProductEntity;
 import com.example.shopping_project.repository.order.OrderItemRepository;
 import com.example.shopping_project.repository.order.OrderRepository;
 import com.example.shopping_project.repository.productrepository.ProductRepository;
+import com.example.shopping_project.dto.order.AdminOrderResponseDTO;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -195,7 +196,25 @@ public class OrderService {
         // 주문 상태 변경
         order.changeOrderStatus(OrderStatus.CANCELLED);
     }
+    // 관리자용 전체 주문 내역 조회
+    @Transactional(readOnly = true)
+    public List<AdminOrderResponseDTO> getAllOrderList() {
 
+        List<Order> orders =
+                orderRepository.findAllByOrderByOrderedAtDesc();
+
+        return orders.stream()
+                .map(order -> new AdminOrderResponseDTO(
+                        order.getOrderId(),
+                        order.getOrderNumber(),
+                        order.getMember().getName(),
+                        order.getRecipient(),
+                        order.getTotalPrice(),
+                        order.getOrderStatus(),
+                        order.getOrderedAt()
+                ))
+                .collect(Collectors.toList());
+    }
     // Entity를 DTO로 변환
     private OrderResponseDTO convertToDTO(Order order) {
 
