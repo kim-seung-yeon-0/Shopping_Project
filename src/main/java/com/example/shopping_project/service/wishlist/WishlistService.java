@@ -57,4 +57,14 @@ public class WishlistService {
     public void deleteWishlist(Long wishlistId) {
         wishlistRepository.deleteById(wishlistId);
     }
+    /**
+     * 특정 회원이 해당 상품을 찜했는지 여부 확인
+     */
+    @Transactional(readOnly = true) // 또는 그냥 @Transactional(readOnly = true)
+    public boolean checkIsWished(Long memberId, Long productId) {
+        // wishlistRepository에 이미 이 조합을 찾는 메서드가 있다면 그것을 쓰셔도 되고,
+        // 없다면 아래처럼 findBy...().isPresent()로 깔끔하게 확인할 수 있습니다.
+        return wishlistRepository.findByMemberIdAndProduct_ProductId(memberId, productId).isPresent();
+    }
+
 }
