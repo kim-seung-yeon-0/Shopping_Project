@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>주문서 | PetShop</title>
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+
+    <style>
+        .order-form-container {
+            width: 900px;
+            max-width: 95%;
+            margin: 50px auto;
+        }
+
+        .order-form-container h2 {
+            margin-bottom: 30px;
+        }
+
+        .order-section {
+            margin-bottom: 35px;
+            padding: 25px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .order-section h3 {
+            margin-bottom: 20px;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-item img {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .order-item-info {
+            flex: 1;
+        }
+
+        .order-item-info p {
+            margin: 6px 0;
+        }
+
+        .order-input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .total-price {
+            text-align: right;
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .order-submit {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 6px;
+            background: #333;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .order-submit:hover {
+            background: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<header th:replace="~{fragments/header :: header}"></header>
+<nav th:replace="~{fragments/category-nav :: categoryNav}"></nav>
+
+<div class="order-form-container">
+
+    <h2>주문서 작성</h2>
+
+    <form th:action="@{/orders/create-from-cart}" method="post">
+
+        <!-- 선택한 장바구니 상품 ID 전달 -->
+        <input type="hidden"
+               name="cartItemIds"
+               th:each="cartItemId : ${cartItemIds}"
+               th:value="${cartItemId}">
+
+        <!-- 주문 상품 -->
+        <section class="order-section">
+
+            <h3>주문 상품</h3>
+
+            <div class="order-item"
+                 th:each="item : ${cartItems}">
+
+                <img th:src="${item.product.imageUrl}"
+                     alt="상품 이미지">
+
+                <div class="order-item-info">
+
+                    <p th:text="${item.product.productName}">
+                        상품명
+                    </p>
+
+                    <p>
+                        가격:
+                        <span th:text="${#numbers.formatInteger(item.product.price, 0, 'COMMA')}">
+                            0
+                        </span>원
+                    </p>
+
+                    <p>
+                        수량:
+                        <span th:text="${item.quantity}">1</span>개
+                    </p>
+
+                    <p>
+                        상품 금액:
+                        <strong th:text="${#numbers.formatInteger(item.product.price * item.quantity, 0, 'COMMA')}">
+                            0
+                        </strong>원
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="total-price">
+                총 주문 금액:
+                <span th:text="${#numbers.formatInteger(#aggregates.sum(cartItems.![product.price * quantity]), 0, 'COMMA')}">
+                    0
+                </span>원
+            </div>
+
+        </section>
+
+        <!-- 배송 정보 -->
+        <section class="order-section">
+
+            <h3>배송 정보</h3>
+
+            <div class="input-group">
+                <label for="recipient">받는 사람</label>
+
+                <input type="text"
+                       id="recipient"
+                       name="recipient"
+                       class="order-input"
+                       placeholder="받는 사람 이름을 입력하세요"
+                       required>
+            </div>
+
+            <div class="input-group">
+                <label for="shippingAddress">배송 주소</label>
+
+                <input type="text"
+                       id="shippingAddress"
+                       name="shippingAddress"
+                       class="order-input"
+                       placeholder="배송받을 주소를 입력하세요"
+                       required>
+            </div>
+
+        </section>
+
+        <button type="submit" class="order-submit">
+            주문하기
+        </button>
+
+    </form>
+
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

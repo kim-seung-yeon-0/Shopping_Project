@@ -9,4 +9,7 @@ public interface MemberRepository extends JpaRepository<MemberEntity, Long> {
 
     // 이메일로 회원 찾기
     MemberEntity findByEmail(String eamil);
+
+    // 아이디 중복 확인
+    boolean existsByUsername(String username);
 }
