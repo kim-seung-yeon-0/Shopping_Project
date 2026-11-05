@@ -12,7 +12,7 @@
 
         <!-- 상품 검색 -->
         <form class="header-search"
-              th:action="@{/products}"
+              th:action="@{/}"
               method="get">
 
             <input type="search"
@@ -25,26 +25,12 @@
 
         <!-- 회원 메뉴 -->
         <nav class="header-menu" aria-label="회원 메뉴">
-
-            <!-- 로그인 안되어있을때 만듦(261103) -->
-            <div th:if="${session.loginUser == null}" style="display:inline;">
-                <a th:href="@{/login}">로그인</a>
-                <a th:href="@{/signup}">회원가입</a>
-            </div>
-
-            <!-- 로그인 되었을때 만듦(261103) -->
-            <div th:if="${session.loginUser != null}" style="display:inline;">
-                <a th:href="@{/mypage}" style="margin-right:10px; text-decoration:none; color:inherit;">
-                <span th:text="${session.loginUser.name + '님'}">사용자님</span>
-                </a>
-                <a th:href="@{/logout}">로그아웃</a>
-            </div>
-
-            <!-- 공통 메뉴 -->
+            <a th:href="@{/login}">로그인</a>
+            <a th:href="@{/signup}">회원가입</a>
             <a th:href="@{/cart}">장바구니</a>
             <a th:href="@{/orders}">주문내역</a>
-
         </nav>
+
     </div>
 </header>
 

@@ -5,6 +5,7 @@ import com.example.shopping_project.entity.productentity.CategoryEntity;
 import com.example.shopping_project.entity.productentity.PetType;
 import com.example.shopping_project.entity.productentity.ProductEntity;
 import com.example.shopping_project.repository.productrepository.ProductRepository;
+import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -26,12 +27,21 @@ public class ProductService {
         this.categoryService = categoryService;
     }
 
+    private static final BigDecimal PRICE_FLOOR = BigDecimal.ZERO;
+    private static final BigDecimal PRICE_CEILING = new BigDecimal("999999999");
+
     @Transactional(readOnly = true)
-    public Page<ProductEntity> searchActive(String keyword, Long categoryId, PetType petType, int page) {
+    public Page<ProductEntity> searchActive(String keyword, Long categoryId, PetType petType,
+                                            BigDecimal minPrice, BigDecimal maxPrice, int page) {
+        // Hibernate null 파라미터 비교 이슈 회피: 항상 숫자 구간으로 조회
+        BigDecimal effectiveMin = minPrice == null ? PRICE_FLOOR : minPrice;
+        BigDecimal effectiveMax = maxPrice == null ? PRICE_CEILING : maxPrice;
         return productRepository.search(
                 blankToNull(keyword),
                 categoryId,
                 petType,
+                effectiveMin,
+                effectiveMax,
                 false,
                 PageRequest.of(Math.max(page, 0), PAGE_SIZE,
                         Sort.by(Sort.Direction.DESC, "salesCount", "productId"))
@@ -52,6 +62,8 @@ public class ProductService {
                 blankToNull(keyword),
                 categoryId,
                 petType,
+                PRICE_FLOOR,
+                PRICE_CEILING,
                 true,
                 PageRequest.of(Math.max(page, 0), PAGE_SIZE, Sort.by(Sort.Direction.DESC, "updatedAt", "productId"))
         );
@@ -86,6 +98,8 @@ public class ProductService {
                 form.getPetType(),
                 blankToNull(form.getImageUrl())
         );
+        product.setImageUrl2(blankToNull(form.getImageUrl2()));
+        product.setImageUrl3(blankToNull(form.getImageUrl3()));
         product.setIsActive(form.getIsActive() == null || form.getIsActive());
         return productRepository.save(product);
     }
@@ -101,6 +115,8 @@ public class ProductService {
         product.setSalesCount(form.getSalesCount() == null ? 0 : form.getSalesCount());
         product.setPetType(form.getPetType());
         product.setImageUrl(blankToNull(form.getImageUrl()));
+        product.setImageUrl2(blankToNull(form.getImageUrl2()));
+        product.setImageUrl3(blankToNull(form.getImageUrl3()));
         product.setIsActive(form.getIsActive() == null || form.getIsActive());
         return product;
     }
