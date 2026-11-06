@@ -112,18 +112,18 @@
 		const quantityInput = document.getElementById('quantity');
 		const quantity = parseInt(quantityInput.value);
 		const maxStock = parseInt(quantityInput.max); // HTML input의 th:max값(재고) 가져오기
-		
+
 		// 💡 재고 초과 검증 추가
 		if (quantity > maxStock) {
 			alert('재고 수량보다 많이 담을 수 없습니다. (현재 재고: ' + maxStock + '개)');
 			quantityInput.value = maxStock; // 최대 재고값으로 자동 보정
 			return;
 		}
-		
+
 		const formData = new FormData();
 		formData.append('productId', productId);
 		formData.append('quantity', quantity);
-		
+
 		fetch('/cart/add', {
 			method: 'POST',
 			body: formData
@@ -150,7 +150,7 @@
 					alert('오류가 발생했습니다.');
 				});
 	}
-	
+
 	// 2. 찜하기 (위시리스트 토글)
 	function toggleWish(productId) {
 		fetch(`/wishlist/api/wishlist/${productId}`, {
@@ -169,12 +169,12 @@
 						const wishIcon = document.getElementById('wishIcon');
 						const wishText = document.getElementById('wishText');
 						const wishBtn = document.getElementById('wishBtn');
-						
+
 						// 애니메이션 클래스 재적용을 위해 잠시 제거 후 추가
 						wishBtn.classList.remove('heart-animate');
 						void wishBtn.offsetWidth; // reflow 강제 발생으로 애니메이션 리셋
 						wishBtn.classList.add('heart-animate');
-						
+
 						// 백엔드 응답 상태(예: data.isWished 또는 data.success 등 프로젝트 API 구조에 맞춤)
 						// 만약 메시지로 판단한다면:
 						if (data.message && data.message.includes('취소')) {
@@ -184,7 +184,7 @@
 							wishIcon.textContent = '❤️';
 							wishText.textContent = '찜 완료';
 						}
-						
+
 						// 서버에서 보내주는 메시지 alert (필요시 주석 해제)
 						// alert(data.message);
 					}
