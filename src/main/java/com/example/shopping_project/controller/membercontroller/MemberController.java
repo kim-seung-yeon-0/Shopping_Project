@@ -194,7 +194,11 @@ public class MemberController {
 
     // 2. 관심상품 / 찜 리스트 (wishlist/list.html 반환)
     @GetMapping("/mypage/wishlist")
-    public String wishlist() {
-        return "wishlist/list";
+    public String mypageWishlistForward() {
+        return "forward:/wishlist";
     }
+//    @GetMapping("/mypage/wishlist")
+//    public String wishlist() {
+//        return "wishlist/list";
+//    }
 }
