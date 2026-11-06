@@ -186,17 +186,15 @@ public class MemberController {
     }
 
    // 1106 위시리스트 연결 경로 추가
-   // 2. 관심상품 / 찜 리스트 (wishlist/list.html 반환)
    @GetMapping("/mypage/wishlist")
    public String mypageWishlistForward() {
        return "forward:/wishlist";
    }
 
     //임시테스트용 추가 경로설정 필요
-// 1. 주문목록 / 배송조회 (order/order-list.html 반환)
+// 1. 주문목록 / 배송조회
     @GetMapping("/mypage/order")
     public String orderList() {
         return "order/order-list";
     }
 
-}
