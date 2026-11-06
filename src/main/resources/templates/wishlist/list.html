@@ -59,6 +59,32 @@
 
 <!-- 2. 메인 컨텐츠 영역 (장바구니와 동일한 page-container 규격 적용) -->
 <main class="page-container">
+	<!-- 왼쪽 사이드바 메뉴 -->
+	<div style="width: 250px; background: #f8f9fa; padding: 25px 20px; border-radius: 8px; border: 1px solid #eee;">
+		<h3 style="margin-bottom: 20px; font-size: 18px; color: #333; font-weight: 700;">MY 쇼핑</h3>
+		<ul style="list-style: none; padding: 0; line-height: 2.5; font-size: 14px;">
+			
+			
+			<!-- 쇼핑 및 활동 관련 메뉴 상단 배치 -->
+			<li>
+				<a th:href="@{/mypage/order}" style="color: #555;">주문목록 / 배송조회</a>
+			</li>
+			<li>
+				<a th:href="@{/mypage/wishlist}" style="color: #2563eb; font-weight: bold;">관심상품 (찜)</a>
+			</li>
+			<li><a th:href="@{/mypage/reviews}" style="color: #555;">상품평 관리</a></li>
+			
+			<!-- 구분선이나 간격 느낌을 위해 줌 -->
+			<li style="border-top: 1px solid #ddd; margin: 10px 0;"></li>
+			
+			<!-- 내 정보 및 설정 관련 메뉴 하단 배치 -->
+			<li><a th:href="@{/mypage/member}" style="color: #555;">회원 정보 조회</a></li>
+			<li><a th:href="@{/mypage/edit}" style="color: #555;">회원 정보 수정</a></li>
+			<li><a th:href="@{/mypage/address}" style="color: #555;">배송주소록 관리</a></li>
+		
+		</ul>
+	</div>
+	<div>
 	<div class="d-flex justify-content-between align-items-center mb-4">
 		<h2 class="section-title m-0">❤️ 찜 리스트</h2>
 	</div>
@@ -109,6 +135,7 @@
 			
 			</div>
 		</div>
+	</div>
 	</div>
 </main>
 

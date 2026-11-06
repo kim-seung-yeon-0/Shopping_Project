@@ -23,9 +23,13 @@
 
 
                 <!-- 쇼핑 및 활동 관련 메뉴 상단 배치 -->
-                <li><a th:href="@{#}" style="color: #2563eb; font-weight: bold;">주문목록 / 배송조회</a></li> <!-- 임시로 # 처리 -->
-				<li><a th:href="@{/wishlist}" style="color: #555;">관심상품 (찜)</a></li> <!-- 임시로 # 처리 -->
-                <li><a th:href="@{/mypage/reviews}" style="color: #555;">상품평 관리</a></li>
+				<li>
+					<a th:href="@{/order}" style="color: #2563eb; font-weight: bold;">주문목록 / 배송조회</a>
+				</li>
+				<li>
+					<a th:href="@{/wishlist}" style="color: #555;">관심상품 (찜)</a>
+				</li>
+				<li><a th:href="@{/mypage/reviews}" style="color: #555;">상품평 관리</a></li>
 
                 <!-- 구분선이나 간격 느낌을 위해 줌 -->
                 <li style="border-top: 1px solid #ddd; margin: 10px 0;"></li>

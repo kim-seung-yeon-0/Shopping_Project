@@ -184,4 +184,17 @@ public class MemberController {
 
         return "member/review-management"; // templates/member/review-management.html 로 이동
     }
+
+    //임시테스트용 추가
+// 1. 주문목록 / 배송조회 (order/order-list.html 반환)
+    @GetMapping("/mypage/order")
+    public String orderList() {
+        return "order/order-list";
+    }
+
+    // 2. 관심상품 / 찜 리스트 (wishlist/list.html 반환)
+    @GetMapping("/mypage/wishlist")
+    public String wishlist() {
+        return "wishlist/list";
+    }
 }
