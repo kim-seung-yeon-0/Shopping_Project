@@ -5,16 +5,15 @@
 	<title>마이페이지 - 찜한 상품</title>
 	<link rel="stylesheet" th:href="@{/css/common.css}">
 	<style>
-		.wishlist-container {
-			max-width: 1000px;
-			margin: 50px auto;
-			padding: 20px;
-		}
+		/* 💡 장바구니 페이지와 동일한 카드 레이아웃 및 스타일 적용 */
 		.wishlist-card {
-			border: 1px solid #dee2e6;
-			border-radius: 10px;
-			padding: 15px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 20px;
 			margin-bottom: 15px;
+			border: 1px solid #eee;
+			border-radius: 8px;
 			background-color: #fff;
 			transition: all 0.2s ease-in-out;
 		}
@@ -25,57 +24,89 @@
 			width: 100px;
 			height: 100px;
 			object-fit: cover;
-			border-radius: 8px;
+			background-color: #f5f5f5;
+			border-radius: 6px;
+		}
+		.wishlist-price {
+			font-size: 18px;
+			font-weight: 700;
+		}
+		/* 토스트 알림 메시지 스타일 */
+		#toast-message {
+			position: fixed;
+			top: 20px;
+			left: 50%;
+			transform: translateX(-50%);
+			background-color: rgba(0, 0, 0, 0.8);
+			color: white;
+			padding: 12px 24px;
+			border-radius: 30px;
+			font-size: 14px;
+			z-index: 1000;
+			display: none;
+			box-shadow: 0 4px 10px rgba(0,0,0,0.2);
 		}
 	</style>
 </head>
 <body>
 
+<!-- 화면 상단 토스트 알림 영역 -->
+<div id="toast-message">장바구니에 담겼습니다.</div>
+
 <!-- 1. 공통 헤더 Fragment 삽입 -->
 <div th:replace="~{fragments/header :: header}"></div>
-
 <div th:replace="~{fragments/category-nav :: categoryNav}"></div>
 
-<!-- 2. 메인 컨텐츠 영역 -->
-<main class="container wishlist-container">
-	<h2 class="mb-4 fw-bold">나의 찜 목록</h2>
+<!-- 2. 메인 컨텐츠 영역 (장바구니와 동일한 page-container 규격 적용) -->
+<main class="page-container">
+	<div class="d-flex justify-content-between align-items-center mb-4">
+		<h2 class="section-title m-0">❤️ 찜 리스트</h2>
+	</div>
 	
 	<!-- 찜한 상품이 없을 경우 -->
-	<div th:if="${wishlists == null or #lists.isEmpty(wishlists)}" class="text-center py-5">
-		<p class="text-muted fs-5">찜한 상품이 없습니다. 마음에 드는 상품을 찜해보세요!</p>
-		<a href="/" class="btn btn-dark mt-2">쇼핑하러 가기</a>
+	<div th:if="${wishlists == null or #lists.isEmpty(wishlists)}" class="text-center py-5 border rounded bg-white">
+		<p class="text-muted fs-5 mb-3">찜한 상품이 없습니다. 마음에 드는 상품을 찜해보세요!</p>
+		<br>
+		<a href="/" class="btn btn-primary">쇼핑하러 가기</a>
 	</div>
 	
 	<!-- 찜한 상품이 있을 경우 리스트 출력 -->
 	<div th:if="${wishlists != null and not #lists.isEmpty(wishlists)}">
-		<div class="row" th:each="wishlist : ${wishlists}">
-			<div class="col-12">
-				<div class="wishlist-card d-flex align-items-center justify-content-between">
-					
-					<!-- 상품 정보 (안전 연산자 ?. 적용) -->
-					<div class="d-flex align-items-center gap-3">
-						<img th:src="${wishlist.product?.imageUrl != null and wishlist.product?.imageUrl != '' ? wishlist.product.imageUrl : '/images/default-product.png'}"
-							 class="product-img" alt="상품 이미지">
-						<div>
-							<h5 class="mb-1 fw-semibold" th:text="${wishlist.product?.productName != null ? wishlist.product.productName : '삭제된 상품입니다'}">상품 이름</h5>
-							<p class="text-danger fw-bold mb-0" th:text="${wishlist.product?.price != null ? wishlist.product.price + '원' : '0원'}">0원</p>
-						</div>
-					</div>
-					
-					<!-- 버튼 그룹 (장바구니 담기 / 삭제) -->
-					<div class="d-flex gap-2" th:if="${wishlist.product != null}">
-						<!-- 🛒 변경된 부분: form 대신 자바스크립트 함수 호출로 비동기 장바구니 담기 처리 -->
-						<button type="button" class="btn btn-outline-primary btn-sm"
-								th:onclick="|addCartFromWish(${wishlist.product.productId})|">
-							장바구니 담기
-						</button>
-						
-						<form th:action="@{/wishlist/delete/{id}(id=${wishlist.id})}" method="post">
-							<button type="submit" class="btn btn-outline-danger btn-sm">삭제</button>
-						</form>
-					</div>
+		<div th:each="wishlist : ${wishlists}">
+			<div class="wishlist-card">
 				
+				<!-- 좌측: 상품 이미지 및 정보 -->
+				<div class="d-flex align-items-center gap-3">
+					<img th:src="${wishlist.product?.imageUrl != null and wishlist.product?.imageUrl != '' ? wishlist.product.imageUrl : '/images/default-product.png'}"
+						 class="product-img" alt="상품 이미지">
+					<div>
+						<h5 class="mb-1 fw-semibold" th:text="${wishlist.product?.productName != null ? wishlist.product.productName : '삭제된 상품입니다'}">상품 이름</h5>
+						<p class="wishlist-price text-danger mb-0"
+						   th:text="${wishlist.product?.price != null ? #numbers.formatInteger(wishlist.product.price, 3, 'COMMA') + '원' : '0원'}">0원</p>
+					</div>
 				</div>
+				
+				<!-- 우측: 장바구니 담기 / 삭제 버튼 그룹 -->
+				<div class="d-flex align-items-center gap-2" th:if="${wishlist.product != null}">
+					<button type="button" class="btn btn-outline-primary btn-sm"
+							th:onclick="|addCartFromWish(${wishlist.product.productId})|">
+						장바구니 담기
+					</button>
+					
+					<form th:action="@{/wishlist/delete/{id}(id=${wishlist.id})}" method="post"
+						  onsubmit="return confirm('정말로 삭제하시겠습니까?');" class="m-0">
+						<button type="submit" class="btn btn-danger btn-sm">삭제</button>
+					</form>
+				</div>
+				
+				<!-- 품절 또는 상품이 삭제된 경우의 삭제 버튼 -->
+				<div class="d-flex align-items-center gap-2" th:if="${wishlist.product == null}">
+					<form th:action="@{/wishlist/delete/{id}(id=${wishlist.id})}" method="post"
+						  onsubmit="return confirm('정말로 삭제하시겠습니까?');" class="m-0">
+						<button type="submit" class="btn btn-danger btn-sm">삭제</button>
+					</form>
+				</div>
+			
 			</div>
 		</div>
 	</div>
@@ -86,10 +117,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- ⚡ 추가된 부분: 페이지 이동 없이 팝업을 띄우는 AJAX 자바스크립트 -->
+<!-- AJAX 자바스크립트 -->
 <script th:inline="javascript">
 	function addCartFromWish(productId) {
-		// 찜 목록에서는 수량을 기본 1개로 설정하여 전송
 		const formData = new FormData();
 		formData.append('productId', productId);
 		formData.append('quantity', 1);
@@ -110,17 +140,24 @@
 					throw new Error('장바구니 담기 실패');
 				})
 				.then(data => {
-					if (data) {
-						// 페이지 이동 없이 확인 팝업 띄우기
-						if (confirm('장바구니에 담겼습니다. 장바구니 페이지로 이동하시겠습니까?')) {
-							location.href = '/cart';
-						}
+					if (data !== undefined) {
+						showToast("장바구니에 담겼습니다.");
 					}
 				})
 				.catch(error => {
 					console.error('Error:', error);
 					alert('장바구니 담기 중 오류가 발생했습니다.');
 				});
+	}
+	
+	function showToast(message) {
+		const toast = document.getElementById('toast-message');
+		toast.innerText = message;
+		toast.style.display = 'block';
+		
+		setTimeout(() => {
+			toast.style.display = 'none';
+		}, 2000);
 	}
 </script>
 </body>

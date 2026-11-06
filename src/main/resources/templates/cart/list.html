@@ -68,6 +68,7 @@
 	<!-- 비어있을 경우 -->
 	<div th:if="${cartItems == null or #lists.isEmpty(cartItems)}" class="text-center py-5 border rounded bg-white">
 		<p class="text-muted fs-5 mb-3">장바구니에 담긴 상품이 없습니다.</p>
+		<br>
 		<a href="/" class="btn btn-primary">상품 보러가기</a>
 	</div>
 	

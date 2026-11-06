@@ -21,6 +21,7 @@
 <!-- 메인: 왼쪽 필터 + 바로 상품 목록 -->
 <main class="container page-container shop-layout">
 
+
     <aside th:replace="~{fragments/product-filter-sidebar :: productFilterSidebar}"></aside>
 
     <div class="shop-content">
@@ -53,6 +54,7 @@
                         <p class="product-stock"
                            th:text="|재고 ${product.stock}개 · 판매 ${product.salesCount}|">재고 0개</p>
                     </div>
+
                 </a>
             </article>
         </section>
