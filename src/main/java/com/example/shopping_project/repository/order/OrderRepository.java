@@ -4,6 +4,11 @@ import com.example.shopping_project.entity.memberentity.MemberEntity;
 import com.example.shopping_project.entity.order.Order;
 import com.example.shopping_project.entity.order.OrderStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import java.util.List;
 import java.util.Optional;
@@ -34,5 +39,20 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByOrderStatusAndOrderNumberContainingIgnoreCaseOrderByOrderedAtDesc(
             OrderStatus orderStatus,
             String orderNumber
+    );
+
+    // 오늘 주문 건수
+    long countByOrderedAtGreaterThanEqualAndOrderedAtLessThan(
+            LocalDateTime start,
+            LocalDateTime end
+    );
+
+    // 특정 상태들의 주문 건수
+    long countByOrderStatusIn(List<OrderStatus> statuses);
+
+    // 취소되지 않은 주문의 총 매출
+    @Query("SELECT COALESCE(SUM(o.totalPrice), 0) FROM Order o WHERE o.orderStatus <> :status")
+    BigDecimal getTotalSalesExcludingStatus(
+            @Param("status") OrderStatus status
     );
 }

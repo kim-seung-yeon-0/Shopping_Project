@@ -63,6 +63,11 @@
                         </div>
 
                         <strong th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT')} + '원'"></strong>
+                        <a th:if="${order.orderStatus.name() == 'COMPLETED'}"
+                           th:href="@{/reviews/product/{productId}(productId=${item.productId}, orderItemId=${item.orderItemId})}"
+                           class="order-detail-btn">
+                            리뷰 작성하기
+                        </a>
                     </div>
 
                 </div>
@@ -87,6 +92,7 @@
                         <strong class="order-total-price"
                                 th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')} + '원'">
                         </strong>
+
                     </div>
 
                     <a th:href="@{/orders/{orderId}(orderId=${order.orderId})}"

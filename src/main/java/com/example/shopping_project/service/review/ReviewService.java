@@ -109,6 +109,44 @@ public class ReviewService {
                 .collect(Collectors.toList());
     }
 
+    // 내가 작성한 리뷰 목록 조회
+    @Transactional(readOnly = true)
+    public List<ReviewResponseDTO> getMyReviewList(Long memberId) {
+
+        MemberEntity member =
+                entityManager.getReference(MemberEntity.class, memberId);
+
+        List<Review> reviews = reviewRepository.findByMember(member);
+
+        return reviews.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+
+    // 관리자 리뷰 전체 목록 조회
+    @Transactional(readOnly = true)
+    public List<ReviewResponseDTO> getAllReviewList() {
+
+        List<Review> reviews =
+                reviewRepository.findAllByOrderByCreatedAtDesc();
+
+        return reviews.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+    // 관리자 리뷰 검색
+    @Transactional(readOnly = true)
+    public List<ReviewResponseDTO> searchReviews(String keyword) {
+
+        List<Review> reviews =
+                reviewRepository.findByContentContainingIgnoreCaseOrderByCreatedAtDesc(keyword);
+
+        return reviews.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
     // 리뷰 수정
     public ReviewResponseDTO updateReview(Long reviewId,
                                           Long memberId,
@@ -146,6 +184,15 @@ public class ReviewService {
         if (!review.getMember().getId().equals(memberId)) {
             throw new IllegalArgumentException("본인이 작성한 리뷰만 삭제할 수 있습니다.");
         }
+
+        reviewRepository.delete(review);
+    }
+    // 관리자 리뷰 삭제
+    public void deleteReviewByAdmin(Long reviewId) {
+
+        Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("리뷰를 찾을 수 없습니다."));
 
         reviewRepository.delete(review);
     }

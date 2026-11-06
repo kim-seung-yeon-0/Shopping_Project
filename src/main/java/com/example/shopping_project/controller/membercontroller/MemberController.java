@@ -4,6 +4,8 @@ import com.example.shopping_project.dto.memberdto.MemberJoinDto;
 import com.example.shopping_project.dto.memberdto.MemberLoginDto;
 import com.example.shopping_project.entity.memberentity.MemberEntity;
 import com.example.shopping_project.service.memberservice.MemberService;
+import com.example.shopping_project.service.review.ReviewService;
+import com.example.shopping_project.dto.review.ReviewResponseDTO;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -19,6 +21,7 @@ import java.util.List;
 @Controller
 public class MemberController {
     private final MemberService memberService;
+    private final ReviewService reviewService;
 
     // 회원가입 페이지
     @GetMapping("/signup")
@@ -173,16 +176,24 @@ public class MemberController {
         return "member/member-info";
     }
 
-    // 상품평 관리 페이지 이동
+    // 상품평 관리
     @GetMapping("/mypage/reviews")
-    public String reviewManagement(HttpSession session) {
-        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+    public String reviewManagement(HttpSession session, Model model) {
+
+        MemberEntity loginUser =
+                (MemberEntity) session.getAttribute("loginUser");
 
         if (loginUser == null) {
             return "redirect:/login";
         }
 
-        return "member/review-management"; // templates/member/review-management.html 로 이동
+        List<ReviewResponseDTO> reviews =
+                reviewService.getMyReviewList(loginUser.getId());
+
+        model.addAttribute("reviews", reviews);
+        model.addAttribute("activeTab", "reviews");
+
+        return "member/mypage";
     }
 
     // 1106 위시리스트 연결 경로 추가

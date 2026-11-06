@@ -44,12 +44,19 @@ public class ReviewController {
         model.addAttribute("productId", productId);
 
         // 리뷰 작성 폼 표시 여부
-        MemberEntity loginUser =
-                (MemberEntity) session.getAttribute("loginUser");
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        boolean alreadyReviewed = false;
 
         if (loginUser != null && orderItemId != null) {
             model.addAttribute("orderItemId", orderItemId);
+
+            alreadyReviewed = reviewService.hasReview(
+                    loginUser.getId(), productId
+            );
         }
+
+        model.addAttribute("alreadyReviewed", alreadyReviewed);
 
         return "review/review-list";
     }

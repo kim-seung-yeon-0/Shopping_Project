@@ -26,6 +26,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
 @Service
 @Transactional
 public class OrderService {
@@ -363,5 +367,42 @@ public class OrderService {
         }
 
         order.changeOrderStatus(newStatus);
+    }
+    // 관리자 대시보드 - 전체 주문 건수
+    @Transactional(readOnly = true)
+    public long getTotalOrderCount() {
+        return orderRepository.count();
+    }
+
+    // 관리자 대시보드 - 오늘 주문 건수
+    @Transactional(readOnly = true)
+    public long getTodayOrderCount() {
+
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+
+        LocalDateTime start = today.atStartOfDay();
+        LocalDateTime end = today.plusDays(1).atStartOfDay();
+
+        return orderRepository
+                .countByOrderedAtGreaterThanEqualAndOrderedAtLessThan(start, end);
+    }
+
+    // 관리자 대시보드 - 취소 제외 총 매출
+    @Transactional(readOnly = true)
+    public BigDecimal getTotalSales() {
+        return orderRepository
+                .getTotalSalesExcludingStatus(OrderStatus.CANCELLED);
+    }
+
+    // 관리자 대시보드 - 배송 처리 전 주문 건수
+    @Transactional(readOnly = true)
+    public long getPendingDeliveryCount() {
+
+        List<OrderStatus> statuses = List.of(
+                OrderStatus.ORDERED,
+                OrderStatus.PREPARING
+        );
+
+        return orderRepository.countByOrderStatusIn(statuses);
     }
 }

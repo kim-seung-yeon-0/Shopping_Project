@@ -45,9 +45,69 @@
         <!-- 오른쪽 본문 영역 -->
         <div style="flex-grow: 1; background: #fff; padding: 40px; border: 1px solid #eee; border-radius: 8px;">
 
-            <!-- 주문, 배송 내역 영역 (나중에 상품 파트 연동) -->
-            <div style="margin-bottom: 40px;">
-                <h3 style="margin-bottom: 15px; font-size: 18px; color: #333;">최근 주문·배송 내역</h3>
+            <!-- 상품평 관리 -->
+            <div th:if="${activeTab == 'reviews'}">
+
+                <h3 style="margin-bottom: 20px;">내가 작성한 상품평</h3>
+
+                <table class="table" style="text-align: center; font-size: 14px; width: 100%;">
+                    <thead>
+                    <tr style="background-color: #f8f9fa;">
+                        <th style="padding: 12px;">상품명</th>
+                        <th>평점</th>
+                        <th>작성 내용</th>
+                        <th>관리</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(reviews)}">
+                        <td colspan="4" style="padding: 30px; color: #777;">
+                            작성한 상품평이 없습니다.
+                        </td>
+                    </tr>
+
+                    <tr th:each="review : ${reviews}">
+                        <td th:text="${review.productName}"></td>
+
+                        <td>
+                    <span th:each="star : ${#numbers.sequence(1, 5)}"
+                          th:text="${star <= review.rating ? '★' : '☆'}"
+                          style="color: #f5a623;">
+                    </span>
+                        </td>
+
+                        <td th:text="${review.content}"></td>
+
+                        <td>
+                            <button type="button"
+                                    class="review-edit-btn"
+                                    th:onclick="|location.href='@{/mypage/reviews/edit/{reviewId}(reviewId=${review.reviewId})}'|">
+                                수정
+                            </button>
+
+                            <form th:action="@{/reviews/delete/{reviewId}(reviewId=${review.reviewId})}"
+                                  method="post"
+                                  style="display: inline;"
+                                  onsubmit="return confirm('정말 삭제하시겠습니까?');">
+
+                                <button type="submit" class="review-delete-btn">
+                                    삭제
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <!-- 기본 마이페이지 주문 영역 -->
+            <div th:unless="${activeTab == 'reviews'}">
+                <h3 style="margin-bottom: 15px; font-size: 18px; color: #333;">
+                    최근 주문·배송 내역
+                </h3>
+
                 <table class="table" style="text-align: center; font-size: 14px;">
                     <thead>
                     <tr style="background-color: #f8f9fa;">
@@ -65,6 +125,7 @@
                     </tbody>
                 </table>
             </div>
+
         </div>
     </div>
 </main>

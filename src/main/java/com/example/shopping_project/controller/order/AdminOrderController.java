@@ -39,7 +39,18 @@ public class AdminOrderController {
         if (!isAdmin(session)) {
             return "redirect:/login";
         }
+        // 관리자 대시보드 통계
+        model.addAttribute("totalOrderCount",
+                orderService.getTotalOrderCount());
 
+        model.addAttribute("todayOrderCount",
+                orderService.getTodayOrderCount());
+
+        model.addAttribute("totalSales",
+                orderService.getTotalSales());
+
+        model.addAttribute("pendingDeliveryCount",
+                orderService.getPendingDeliveryCount());
         if (keyword != null && !keyword.isBlank()) {
             model.addAttribute(
                     "orders",

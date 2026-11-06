@@ -1051,4 +1051,36 @@ textarea.form-control {
     .filter-sidebar {
         position: static;
     }
+
+}
+
+/* ========================================
+   상품평 관리 버튼
+======================================== */
+
+.review-edit-btn,
+.review-delete-btn {
+    padding: 7px 14px;
+    border: none;
+    border-radius: 5px;
+    font-size: 13px;
+    cursor: pointer;
+    margin: 0 3px;
+    color: white;
+}
+
+.review-edit-btn {
+    background-color: #2563eb;
+}
+
+.review-edit-btn:hover {
+    background-color: #1d4ed8;
+}
+
+.review-delete-btn {
+    background-color: #ef4444;
+}
+
+.review-delete-btn:hover {
+    background-color: #dc2626;
 }
