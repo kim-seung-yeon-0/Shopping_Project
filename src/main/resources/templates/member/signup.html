@@ -18,7 +18,7 @@
     <div class="auth-container">
         <h1 class="auth-title">회원가입</h1>
 
-        <form action="/signup" method="post">
+        <form th:action="@{/signup}" method="post">
 
             <!-- 아이디 -->
             <div class="form-group">
@@ -75,7 +75,7 @@
 
         <!-- 로그인 페이지 이동 -->
         <div class="auth-links">
-            <a href="/login">로그인으로 돌아가기</a>
+            <a th:href="@{/login}">로그인으로 돌아가기</a>
         </div>
 
     </div>
@@ -135,11 +135,11 @@
             passwordLengthMessage.textContent = "안전한 사용을 위해 8자 이상 입력해주세요";
         } else {
             passwordLengthMessage.style.color = "green";
-            passwordLengthMessage.style.color = "사용 가능한 길이의 비밀번호입니다.";
+            passwordLengthMessage.textContent = "사용 가능한 길이의 비밀번호입니다.";
         }
 
         if(passwordConfirm === "") {
-            passwordMatchMesssage.textContent = "";
+            passwordMatchMessage.textContent = "";
             return;
         }
 

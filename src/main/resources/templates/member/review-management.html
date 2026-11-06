@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetShop | 상품평 관리</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+</head>
+
+<body>
+
+<!-- 공통 헤더 -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<!-- 메인 콘텐츠 -->
+<main class="page-container">
+
+    <div style="display: flex; max-width: 1200px; margin: 0 auto; gap: 30px; align-items: flex-start;">
+
+        <!-- 왼쪽 메뉴 -->
+        <div style="width: 250px; background: #f8f9fa; padding: 25px 20px; border-radius: 8px; border: 1px solid #eee;">
+
+            <h3 style="margin-bottom: 20px; font-size: 18px; color: #333;">
+                MY 쇼핑
+            </h3>
+
+            <ul style="list-style: none; padding: 0; line-height: 2.5; font-size: 14px;">
+
+                <li><a th:href="@{#}" style="color: #555;">주문목록 / 배송조회</a></li> <!-- 임시로 # 처리 -->
+                <li><a th:href="@{#}" style="color: #555;">관심상품 (찜)</a></li> <!-- 임시로 # 처리 -->
+                <!-- 현재 페이지이므로 활성화 표시 -->
+                <li><a th:href="@{/mypage/reviews}" style="color: #2563eb; font-weight: bold;">상품평 관리</a></li>
+
+                <li style="border-top: 1px solid #ddd; margin: 10px 0;"></li>
+
+                <li><a th:href="@{/mypage/member}" style="color: #555;">회원 정보 조회</a></li>
+                <li><a th:href="@{/mypage/address}" style="color: #555;">배송주소록 관리</a></li>
+
+            </ul>
+        </div>
+
+        <!-- 오른쪽 상품평 관리 껍데기 영역 -->
+        <div style="flex-grow: 1; background: #fff; padding: 40px; border: 1px solid #eee; border-radius: 8px;">
+
+            <h1 class="section-title" style="font-size: 24px; margin-bottom: 25px;">
+                상품평 관리
+            </h1>
+
+            <p style="color: #777; font-size: 14px; margin-bottom: 25px;">
+                작성하신 상품 리뷰를 관리하는 공간입니다.
+            </p>
+
+            <!-- 껍데기 테이블 -->
+            <table class="table" style="text-align: center; font-size: 14px;">
+                <thead>
+                <tr style="background-color: #f8f9fa;">
+                    <th style="padding: 10px;">상품정보</th>
+                    <th>평점</th>
+                    <th>작성내용</th>
+                    <th>관리</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td colspan="4" style="padding: 40px; color: #777;">
+                        [데이터 연동 준비 중] 작성된 상품평이 없습니다.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</main>
+
+<!-- 공통 푸터 -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

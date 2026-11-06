@@ -7,7 +7,6 @@ import com.example.shopping_project.service.memberservice.MemberService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
-import org.springframework.stereotype.Repository;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -70,16 +69,28 @@ public class MemberController {
 
     // 마이페이지 이동
     @GetMapping("/mypage")
-    public String mypage(HttpSession session, Model model) {
-        Object loginUser = session.getAttribute("loginUser");
+    public String mypage(HttpSession session) {
 
-        if(loginUser==null) {
+        MemberEntity loginUser =
+                (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
             return "redirect:/login";
         }
 
-        model.addAttribute("member", loginUser);;
         return "member/mypage";
     }
+//    @GetMapping("/mypage")
+//    public String mypage(HttpSession session, Model model) {
+//        Object loginUser = session.getAttribute("loginUser");
+//
+//        if(loginUser==null) {
+//            return "redirect:/login";
+//        }
+//
+//        model.addAttribute("member", loginUser);;
+//        return "member/mypage";
+//    }
 
     // 회원 탈퇴 처리
     @PostMapping("/delete-member")
@@ -109,33 +120,33 @@ public class MemberController {
     }
 
     @PostMapping("/mypage/edit")
-    public String updateMember(String password, String email, String phone, HttpSession session) {
+    public String updateMember(String password, String email, String phone,
+                               String zipcode, String address, String addressDetail,
+                               HttpSession session) {
+
         MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
 
         if(loginUser != null) {
-            memberService.updateMember(loginUser.getUsername(), password, email, phone);
 
+            // 회원 정보 수정
+            memberService.updateMember(
+                    loginUser.getUsername(),
+                    password,
+                    email,
+                    phone,
+                    zipcode,
+                    address,
+                    addressDetail
+            );
+
+            // 수정된 회원 정보를 다시 조회
             MemberEntity updateUser = memberService.findByUsername(loginUser.getUsername());
+
+            // 세션에 최신 회원 정보 저장
             session.setAttribute("loginUser", updateUser);
         }
 
-        return "redirect:/mypage";
-    }
-
-    // 관리자용 회원 목록 페이지 이동
-    @GetMapping("/admin/members")
-    public String adminMemberList(HttpSession session, Model model) {
-
-        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
-
-        if (loginUser == null || !"ADMIN".equals(loginUser.getRole())) {
-            return "redirect:/";
-        }
-
-        List<MemberEntity> memberList = memberService.getAllMembers();
-        model.addAttribute("members", memberList);
-
-        return "admin/member-list";
+        return "redirect:/mypage/member";
     }
 
     // ID 중복 확인 메세지
@@ -144,5 +155,33 @@ public class MemberController {
     public boolean checkId(@RequestParam("username") String username) {
         return memberService.checkUsernameDuplicate(username);
 
+    }
+
+    // 회원 정보 조회 페이지
+    @GetMapping("/mypage/member")
+    public String memberInfo(HttpSession session, Model model) {
+
+        MemberEntity loginUser =
+                (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute("member", loginUser);
+
+        return "member/member-info";
+    }
+
+    // 상품평 관리 페이지 이동
+    @GetMapping("/mypage/reviews")
+    public String reviewManagement(HttpSession session) {
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
+
+        return "member/review-management"; // templates/member/review-management.html 로 이동
     }
 }
