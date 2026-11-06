@@ -49,7 +49,7 @@ public class MemberController {
     public String login(MemberLoginDto dto, HttpSession session, Model model) {
         MemberEntity member = memberService.login(dto);
 
-        if(member==null) {
+        if (member == null) {
             model.addAttribute("error", "아이디 또는 비밀번호가 올바르지 않습니다. 입력한 정보를 다시 확인해 주세요.");
             return "member/login";
         }
@@ -64,7 +64,7 @@ public class MemberController {
     public String logout(HttpSession session) {
         session.invalidate();
 
-    return "redirect:/";
+        return "redirect:/";
     }
 
     // 마이페이지 이동
@@ -98,7 +98,7 @@ public class MemberController {
 
         MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
 
-        if(loginUser != null) {
+        if (loginUser != null) {
             memberService.deleteMember(loginUser.getUsername());
             session.invalidate();
         }
@@ -111,7 +111,7 @@ public class MemberController {
     public String editForm(HttpSession session, Model model) {
         MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
 
-        if(loginUser == null) {
+        if (loginUser == null) {
             return "redirect:/login";
         }
 
@@ -126,7 +126,7 @@ public class MemberController {
 
         MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
 
-        if(loginUser != null) {
+        if (loginUser != null) {
 
             // 회원 정보 수정
             memberService.updateMember(
@@ -185,11 +185,11 @@ public class MemberController {
         return "member/review-management"; // templates/member/review-management.html 로 이동
     }
 
-   // 1106 위시리스트 연결 경로 추가
-   @GetMapping("/mypage/wishlist")
-   public String mypageWishlistForward() {
-       return "forward:/wishlist";
-   }
+    // 1106 위시리스트 연결 경로 추가
+    @GetMapping("/mypage/wishlist")
+    public String mypageWishlistForward() {
+        return "forward:/wishlist";
+    }
 
     //임시테스트용 추가 경로설정 필요
 // 1. 주문목록 / 배송조회
@@ -197,4 +197,6 @@ public class MemberController {
     public String orderList() {
         return "order/order-list";
     }
+
+}
 
