@@ -21,7 +21,6 @@
 <!-- 메인: 왼쪽 필터 + 바로 상품 목록 -->
 <main class="container page-container shop-layout">
 
-
     <aside th:replace="~{fragments/product-filter-sidebar :: productFilterSidebar}"></aside>
 
     <div class="shop-content">
@@ -54,7 +53,6 @@
                         <p class="product-stock"
                            th:text="|재고 ${product.stock}개 · 판매 ${product.salesCount}|">재고 0개</p>
                     </div>
-
                 </a>
             </article>
         </section>
@@ -62,11 +60,11 @@
         <nav class="pager" th:if="${result.totalPages > 1}" aria-label="페이지">
             <a th:if="${result.hasPrevious()}"
                class="btn btn-outline"
-               th:href="@{/(keyword=${keyword}, categoryId=${categoryId}, petType=${petType}, priceRange=${priceRange}, page=${result.number - 1})}">이전</a>
+               th:href="@{/(keyword=${keyword}, categoryId=${categoryId}, petType=${petType}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, inStockOnly=${inStockOnly}, page=${result.number - 1})}">이전</a>
             <span th:text="|${result.number + 1} / ${result.totalPages}|">1 / 1</span>
             <a th:if="${result.hasNext()}"
                class="btn btn-outline"
-               th:href="@{/(keyword=${keyword}, categoryId=${categoryId}, petType=${petType}, priceRange=${priceRange}, page=${result.number + 1})}">다음</a>
+               th:href="@{/(keyword=${keyword}, categoryId=${categoryId}, petType=${petType}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, inStockOnly=${inStockOnly}, page=${result.number + 1})}">다음</a>
         </nav>
     </div>
 

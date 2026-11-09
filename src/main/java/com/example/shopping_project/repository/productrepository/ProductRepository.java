@@ -26,6 +26,7 @@ public interface ProductRepository extends JpaRepository<ProductEntity, Long> {
               and (:petType is null or p.petType = :petType)
               and p.price >= :minPrice
               and p.price < :maxPrice
+              and p.stock >= :minStock
               and (
                     :keyword is null
                     or lower(p.productName) like lower(concat('%', :keyword, '%'))
@@ -37,6 +38,7 @@ public interface ProductRepository extends JpaRepository<ProductEntity, Long> {
                                @Param("petType") PetType petType,
                                @Param("minPrice") BigDecimal minPrice,
                                @Param("maxPrice") BigDecimal maxPrice,
+                               @Param("minStock") int minStock,
                                @Param("includeInactive") boolean includeInactive,
                                Pageable pageable);
 
