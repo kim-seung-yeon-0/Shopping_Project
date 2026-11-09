@@ -1,0 +1,103 @@
+[1mdiff --git a/src/main/java/com/example/shopping_project/config/productconfig/GlobalModelAdvice.java b/src/main/java/com/example/shopping_project/config/productconfig/GlobalModelAdvice.java[m
+[1mindex 1d1ae89..20398a0 100644[m
+[1m--- a/src/main/java/com/example/shopping_project/config/productconfig/GlobalModelAdvice.java[m
+[1m+++ b/src/main/java/com/example/shopping_project/config/productconfig/GlobalModelAdvice.java[m
+[36m@@ -1,9 +1,12 @@[m
+ package com.example.shopping_project.config.productconfig;[m
+ [m
+[32m+[m[32mimport com.example.shopping_project.entity.memberentity.MemberEntity;[m
+ import com.example.shopping_project.entity.productentity.PetType;[m
+ import com.example.shopping_project.entity.productentity.PriceRange;[m
+[32m+[m[32mimport com.example.shopping_project.entity.productentity.ProductSort;[m
+ import com.example.shopping_project.service.productservice.CategoryService;[m
+ import com.example.shopping_project.service.productservice.NotFoundException;[m
+[32m+[m[32mimport jakarta.servlet.http.HttpSession;[m
+ import org.springframework.http.HttpStatus;[m
+ import org.springframework.ui.Model;[m
+ import org.springframework.web.bind.annotation.ControllerAdvice;[m
+[36m@@ -20,6 +23,54 @@[m [mpublic class GlobalModelAdvice {[m
+         this.categoryService = categoryService;[m
+     }[m
+ [m
+[32m+[m[32m    @ModelAttribute("loggedIn")[m
+[32m+[m[32m    public boolean loggedIn(HttpSession session) {[m
+[32m+[m[32m        return resolveLoginName(session) != null;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @ModelAttribute("loginMemberName")[m
+[32m+[m[32m    public String loginMemberName(HttpSession session) {[m
+[32m+[m[32m        return resolveLoginName(session);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    private static String resolveLoginName(HttpSession session) {[m
+[32m+[m[32m        Object name = session.getAttribute("loginMemberName");[m
+[32m+[m[32m        if (name instanceof String text && !text.isBlank()) {[m
+[32m+[m[32m            return text;[m
+[32m+[m[32m        }[m
+[32m+[m[32m        Object member = session.getAttribute("loginMember");[m
+[32m+[m[32m        if (member instanceof MemberEntity entity) {[m
+[32m+[m[32m            return entity.getName();[m
+[32m+[m[32m        }[m
+[32m+[m[32m        Object user = session.getAttribute("loginUser");[m
+[32m+[m[32m        if (user instanceof MemberEntity entity) {[m
+[32m+[m[32m            return entity.getName();[m
+[32m+[m[32m        }[m
+[32m+[m[32m        if (user instanceof String text && !text.isBlank()) {[m
+[32m+[m[32m            return text;[m
+[32m+[m[32m        }[m
+[32m+[m[32m        // /admin/dev-login 처럼 관리자 세션만 있는 경우에도 헤더에 로그인 상태로 표시[m
+[32m+[m[32m        if (Boolean.TRUE.equals(session.getAttribute("adminDev")) || isAdminRole(session.getAttribute("loginRole"))) {[m
+[32m+[m[32m            Object username = session.getAttribute("loginUsername");[m
+[32m+[m[32m            if (username instanceof String text && !text.isBlank()) {[m
+[32m+[m[32m                return text;[m
+[32m+[m[32m            }[m
+[32m+[m[32m            return "관리자";[m
+[32m+[m[32m        }[m
+[32m+[m[32m        return null;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    private static boolean isAdminRole(Object role) {[m
+[32m+[m[32m        if (role == null) {[m
+[32m+[m[32m            return false;[m
+[32m+[m[32m        }[m
+[32m+[m[32m        String normalized = String.valueOf(role).trim().toUpperCase();[m
+[32m+[m[32m        if (normalized.startsWith("ROLE_")) {[m
+[32m+[m[32m            normalized = normalized.substring(5);[m
+[32m+[m[32m        }[m
+[32m+[m[32m        return "ADMIN".equals(normalized);[m
+[32m+[m[32m    }[m
+[32m+[m
+     @ModelAttribute("categories")[m
+     public Object categories() {[m
+         return categoryService.findActiveCategories();[m
+[36m@@ -35,14 +86,24 @@[m [mpublic class GlobalModelAdvice {[m
+         return PriceRange.values();[m
+     }[m
+ [m
+[31m-    @ModelAttribute("categoryId")[m
+[31m-    public Long categoryId() {[m
+[31m-        return null;[m
+[32m+[m[32m    @ModelAttribute("sortOptions")[m
+[32m+[m[32m    public ProductSort[] sortOptions() {[m
+[32m+[m[32m        return ProductSort.values();[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @ModelAttribute("selectedSort")[m
+[32m+[m[32m    public ProductSort selectedSort() {[m
+[32m+[m[32m        return ProductSort.POPULAR;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @ModelAttribute("sort")[m
+[32m+[m[32m    public String sort() {[m
+[32m+[m[32m        return ProductSort.POPULAR.name();[m
+     }[m
+ [m
+[31m-    @ModelAttribute("keyword")[m
+[31m-    public String keyword() {[m
+[31m-        return "";[m
+[32m+[m[32m    @ModelAttribute("inStockOnly")[m
+[32m+[m[32m    public Boolean inStockOnlyDefault() {[m
+[32m+[m[32m        return Boolean.FALSE;[m
+     }[m
+ [m
+     @ResponseStatus(HttpStatus.NOT_FOUND)[m
