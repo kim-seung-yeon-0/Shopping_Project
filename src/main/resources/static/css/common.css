@@ -1105,3 +1105,9 @@ textarea.form-control {
 .review-delete-btn:hover {
     background-color: #dc2626;
 }
+
+/* 마이페이지 선택 메뉴 */
+.active {
+    color: #2563eb !important;
+    font-weight: bold;
+}

@@ -7,6 +7,7 @@ import com.example.shopping_project.entity.productentity.ProductEntity;
 import com.example.shopping_project.entity.productentity.ProductSort;
 import com.example.shopping_project.service.productservice.CategoryService;
 import com.example.shopping_project.service.productservice.ProductService;
+import com.example.shopping_project.service.review.ReviewService;
 import java.math.BigDecimal;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
@@ -20,12 +21,17 @@ public class ProductController {
 
     private final ProductService productService;
     private final CategoryService categoryService;
+    private final ReviewService reviewService;
 
-    public ProductController(ProductService productService, CategoryService categoryService) {
+    public ProductController(
+            ProductService productService,
+            CategoryService categoryService,
+            ReviewService reviewService) {
+
         this.productService = productService;
         this.categoryService = categoryService;
+        this.reviewService = reviewService;
     }
-
     @GetMapping("/products")
     public String list(@RequestParam(required = false) String keyword,
                        @RequestParam(required = false) Long categoryId,
@@ -63,7 +69,22 @@ public class ProductController {
 
     @GetMapping("/products/{productId}")
     public String detail(@PathVariable Long productId, Model model) {
-        model.addAttribute("product", productService.getActiveProduct(productId));
+
+        model.addAttribute("product",
+                productService.getActiveProduct(productId));
+
+        // 리뷰 목록
+        model.addAttribute("reviews",
+                reviewService.getReviewList(productId));
+
+        // 평균 별점
+        model.addAttribute("averageRating",
+                reviewService.getAverageRating(productId));
+
+        // 리뷰 개수
+        model.addAttribute("reviewCount",
+                reviewService.getReviewCount(productId));
+
         return "product/detail";
     }
 

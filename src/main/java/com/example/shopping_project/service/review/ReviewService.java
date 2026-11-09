@@ -122,6 +122,23 @@ public class ReviewService {
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
+    // 내가 작성한 특정 리뷰 조회
+    @Transactional(readOnly = true)
+    public ReviewResponseDTO getMyReview(Long reviewId, Long memberId) {
+
+        Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("리뷰를 찾을 수 없습니다."));
+
+        // 본인이 작성한 리뷰인지 확인
+        if (!review.getMember().getId().equals(memberId)) {
+            throw new IllegalArgumentException(
+                    "본인이 작성한 리뷰만 조회할 수 있습니다."
+            );
+        }
+
+        return convertToDTO(review);
+    }
 
 
     // 관리자 리뷰 전체 목록 조회

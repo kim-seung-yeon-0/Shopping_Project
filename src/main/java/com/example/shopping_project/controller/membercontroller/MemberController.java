@@ -6,6 +6,9 @@ import com.example.shopping_project.entity.memberentity.MemberEntity;
 import com.example.shopping_project.service.memberservice.MemberService;
 import com.example.shopping_project.service.review.ReviewService;
 import com.example.shopping_project.dto.review.ReviewResponseDTO;
+import com.example.shopping_project.dto.order.OrderResponseDTO;
+import com.example.shopping_project.service.order.OrderService;
+import com.example.shopping_project.service.addressservice.AddressService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -22,6 +25,8 @@ import java.util.List;
 public class MemberController {
     private final MemberService memberService;
     private final ReviewService reviewService;
+    private final OrderService orderService;
+    private final AddressService addressService;
 
     // 회원가입 페이지
     @GetMapping("/signup")
@@ -203,11 +208,43 @@ public class MemberController {
         return "forward:/wishlist";
     }
 
-    //임시테스트용 추가 경로설정 필요
-// 1. 주문목록 / 배송조회
+    // 마이페이지 주문목록 / 배송조회
     @GetMapping("/mypage/order")
-    public String orderList() {
-        return "order/order-list";
+    public String orderList(HttpSession session, Model model) {
+
+        MemberEntity loginUser =
+                (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
+
+        List<OrderResponseDTO> orders =
+                orderService.getOrderList(loginUser.getId());
+
+        model.addAttribute("orders", orders);
+        model.addAttribute("activeTab", "order");
+
+        return "member/mypage";
+    }
+
+    // 마이페이지 배송지 관리
+    @GetMapping("/mypage/address")
+    public String addressManagement(HttpSession session, Model model) {
+
+        MemberEntity loginUser =
+                (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute("addresses",
+                addressService.getAddressList(loginUser.getId()));
+
+        model.addAttribute("activeTab", "address");
+
+        return "member/mypage";
     }
 }
 

@@ -36,7 +36,7 @@
             <div th:if="${session.loginUser != null}" style="display:flex; align-items:center; gap:18px;">
 
                 <!-- 일반회원과 관리자 이름 -->
-                <a th:href="@{/mypage}" style="text-decoration:none; color:inherit;">
+                <a th:href="@{/mypage/order}" style="text-decoration:none; color:inherit;">
                     <span th:text="${session.loginUser.name + '님'}">사용자님</span>
                 </a>
 

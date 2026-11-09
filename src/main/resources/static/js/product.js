@@ -19,3 +19,34 @@
         });
     });
 })();
+
+/* 바로구매 */
+function buyNow(productId) {
+
+    const quantityInput = document.getElementById('quantity');
+
+    if (!quantityInput) {
+        alert('상품 수량을 확인할 수 없습니다.');
+        return;
+    }
+
+    const quantity = parseInt(quantityInput.value, 10);
+    const maxStock = parseInt(quantityInput.max, 10);
+
+    // 수량 확인
+    if (!Number.isInteger(quantity) || quantity < 1) {
+        alert('구매 수량을 1개 이상 입력해주세요.');
+        quantityInput.value = 1;
+        return;
+    }
+
+    // 재고 확인
+    if (Number.isInteger(maxStock) && quantity > maxStock) {
+        alert('재고가 부족합니다. 최대 구매 가능 수량은 ' + maxStock + '개입니다.');
+        quantityInput.value = maxStock;
+        return;
+    }
+
+    // 주문서 페이지로 이동
+    location.href = `/orders/buy-now?productId=${productId}&quantity=${quantity}`;
+}

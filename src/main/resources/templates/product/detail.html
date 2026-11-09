@@ -51,6 +51,63 @@
         .heart-animate {
             animation: heartBounce 0.3s ease-in-out;
         }
+
+        .review-section {
+            margin-top: 60px;
+            padding: 30px 0;
+            border-top: 1px solid #ddd;
+        }
+
+        .review-section h2 {
+            margin-bottom: 25px;
+        }
+
+        .review-summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        .review-average {
+            font-size: 28px;
+            font-weight: bold;
+            color: #f59e0b;
+        }
+
+        .review-item {
+            padding: 22px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .review-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .review-rating {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+
+        .review-content {
+            line-height: 1.7;
+            white-space: pre-wrap;
+            margin-bottom: 12px;
+        }
+
+        .review-date {
+            color: #999;
+            font-size: 13px;
+        }
+
+        .no-review {
+            padding: 40px 0;
+            text-align: center;
+            color: #888;
+        }
     </style>
 </head>
 
@@ -155,6 +212,59 @@
             </ul>
         </div>
     </section>
+
+    <!-- 상품 리뷰 영역 -->
+    <section class="review-section">
+        <h2>상품 리뷰</h2>
+
+        <!-- 평균 별점 -->
+        <div class="review-summary">
+            <span class="review-average"
+                  th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">
+                0.0
+            </span>
+
+            <span class="review-stars">
+                ⭐
+            </span>
+
+            <span th:text="| / 5.0 (리뷰 ${reviewCount}개)|">
+                / 5.0 (리뷰 0개)
+            </span>
+        </div>
+
+        <hr>
+
+        <!-- 리뷰가 없는 경우 -->
+        <div th:if="${#lists.isEmpty(reviews)}" class="no-review">
+            아직 등록된 리뷰가 없습니다.
+        </div>
+
+        <!-- 리뷰 목록 -->
+        <div th:each="review : ${reviews}" class="review-item">
+
+            <div class="review-item-header">
+                <strong th:text="${review.memberName}">작성자</strong>
+
+                <span class="review-rating">
+                    <span th:text="${review.rating}">5</span>
+                    / 5점
+                </span>
+            </div>
+
+            <p class="review-content"
+               th:text="${review.content}">
+                리뷰 내용
+            </p>
+
+            <span class="review-date"
+                  th:text="${#temporals.format(review.createdAt, 'yyyy-MM-dd')}">
+                작성일
+            </span>
+
+        </div>
+    </section>
+
 </main>
 
 <!-- 공통 푸터 -->
