@@ -51,6 +51,13 @@
 			.cart-layout { flex-direction: column; }
 			.cart-summary-area { width: 100%; }
 		}
+		.allergy-notice-box-side {
+			background-color: #fff8f6;
+			border: 1px solid #ffccc7;
+			border-radius: 6px;
+			padding: 10px 12px;
+			margin-top: 15px;
+		}
 	</style>
 </head>
 <body>
@@ -136,13 +143,24 @@
 					<span>0원</span>
 				</div>
 				<hr class="mb-3">
-				<div class="order-total text-danger">
+				<div class="order-total text-danger mb-3">
 					<span>최종 결제금액</span>
 					<span id="summary-total-price">0원</span>
 				</div>
-				<button type="button" onclick="goToOrder()">
+				<button type="button" class="w-100 btn btn-primary mb-3" onclick="goToOrder()">
 					구매하기
 				</button>
+				
+				<!-- 💡 바로 이 위치(결제 요약 박스 안쪽 하단)에 알레르기 안내 추가 -->
+				<div class="allergy-notice-box-side">
+					<div class="d-flex align-items-center gap-1 text-danger fw-bold mb-1" style="font-size: 13px;">
+						<span>⚠️</span> <span>반려동물 알레르기 주의</span>
+					</div>
+					<p class="text-muted mb-0" style="font-size: 11px; line-height: 1.4;">
+						구매 전 닭고기, 소고기, 밀 글루텐 등 반려동물의 알레르기 유발 성분을 반드시 확인해 주세요.
+					</p>
+				</div>
+			
 			</div>
 		</div>
 
