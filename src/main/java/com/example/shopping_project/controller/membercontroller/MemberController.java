@@ -83,6 +83,7 @@ public class MemberController {
 
         return "member/mypage";
     }
+
 //    @GetMapping("/mypage")
 //    public String mypage(HttpSession session, Model model) {
 //        Object loginUser = session.getAttribute("loginUser");
@@ -208,6 +209,7 @@ public class MemberController {
     public String orderList() {
         return "order/order-list";
     }
+}
 
 }
 
