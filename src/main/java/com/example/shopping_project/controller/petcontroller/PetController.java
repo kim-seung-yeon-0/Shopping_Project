@@ -73,4 +73,34 @@ public class PetController {
 
         return "redirect:/mypage/pets";
     }
+
+    // 수정 페이지 이동
+    @GetMapping("/mypage/pets/edit")
+    public String editPetForm(@RequestParam("id") Long id, HttpSession session, Model model) {
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
+
+        // 기존 펫 정보를 가져와서 폼에 전달
+        PetEntity pet = petService.getPetById(id);
+        model.addAttribute("pet", pet);
+
+        return "pet/pet-edit"; // 수정용 HTML 파일 (아래에서 만들 예정입니다)
+    }
+
+    // 수정 내용 저장
+    @PostMapping("/mypage/pets/edit")
+    public String updatePet(@RequestParam("id") Long id, PetSaveDto dto, HttpSession session) {
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
+
+        petService.updatePet(id, dto);
+
+        return "redirect:/mypage/pets";
+    }
 }

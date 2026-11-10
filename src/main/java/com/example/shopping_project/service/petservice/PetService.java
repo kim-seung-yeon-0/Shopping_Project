@@ -61,4 +61,34 @@ public class PetService {
     public void deletePet(Long id) {
         petRepository.deleteById(id);
     }
+
+    // 수정할 때 기존 정보 불러오기용 (ID로 펫 1마리 조회)
+    public PetEntity getPetById(Long id) {
+        return petRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 반려동물입니다. ID: " + id));
+    }
+
+    // 수정 내용 저장
+    @Transactional // 데이터 변경이 일어날 때는 꼭 붙여주어야 안전합니다!
+    public void updatePet(Long id, PetSaveDto dto) {
+        PetEntity pet = petRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 반려동물입니다. ID: " + id));
+
+        // 1. 등록할 때와 마찬가지로 알러지 정보 가공 처리
+        boolean calculatedHasAllergy = (dto.getAllergies() != null && !dto.getAllergies().isEmpty());
+        String allergyInfoResult = calculatedHasAllergy ? String.join(",", dto.getAllergies()) : null;
+
+        // 2. PetEntity에 만들어두었던 수정용 메서드 호출
+        pet.updatePet(
+                dto.getPetType(),
+                dto.getName(),
+                dto.getBreed(),
+                dto.getBirthDate(),
+                dto.getGender(),
+                dto.getIsNeutered(),
+                dto.getWeight(),
+                calculatedHasAllergy,
+                allergyInfoResult
+        );
+    }
 }
