@@ -73,10 +73,24 @@
                         </div>
                     </div>
 
+                    <style>
+                        /* 삭제 버튼에 마우스 올렸을 때 수정 버튼처럼 살짝 어두워지는 효과 주기 */
+                        .btn-danger:hover {
+                            filter: brightness(85%);
+                        }
+                    </style>
+
                     <!-- 수정 / 삭제 버튼 -->
                     <div style="margin-top: 20px; display: flex; gap: 8px;">
-                        <a th:href="@{/mypage/pets/edit(id=${pet.id})}" class="btn btn-secondary" style="flex: 1; padding: 6px; font-size: 13px; text-align: center;">수정</a>
-                        <a th:href="@{/mypage/pets/delete(id=${pet.id})}" class="btn btn-danger" style="flex: 1; padding: 6px; font-size: 13px; text-align: center;" onclick="return confirm('정말 삭제하시겠습니까?');">삭제</a>
+                        <!-- 수정 버튼 -->
+                        <a th:href="@{/mypage/pets/edit(id=${pet.id})}" class="btn btn-secondary" title="수정" style="flex: 1; padding: 6px; display: inline-flex; align-items: center; justify-content: center;">
+                            <img th:src="@{/images/pets/pet-edit.png}" alt="수정" style="width: 16px; height: 16px; image-rendering: pixelated; filter: contrast(130%);">
+                        </a>
+
+                        <!-- 삭제 버튼 -->
+                        <a th:href="@{/mypage/pets/delete(id=${pet.id})}" class="btn btn-danger" title="삭제" style="flex: 1; padding: 6px; display: inline-flex; align-items: center; justify-content: center;" onclick="return confirm('정말 삭제하시겠습니까?');">
+                            <img th:src="@{/images/pets/pet-delete.png}" alt="삭제" style="width: 16px; height: 16px; image-rendering: pixelated; filter: contrast(130%);">
+                        </a>
                     </div>
 
                 </div>
