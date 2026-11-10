@@ -182,6 +182,8 @@ public class MemberController {
 
         model.addAttribute("member", loginUser);
 
+        model.addAttribute("currentMenu", "member");
+
         return "member/member-info";
     }
 
@@ -200,7 +202,8 @@ public class MemberController {
                 reviewService.getMyReviewList(loginUser.getId());
 
         model.addAttribute("reviews", reviews);
-        model.addAttribute("activeTab", "reviews");
+        model.addAttribute("activeTab", "reviews");    // 오른쪽 화면용
+        model.addAttribute("currentMenu", "reviews");  // 사이드바 불빛용
 
         return "member/mypage";
     }
@@ -227,6 +230,7 @@ public class MemberController {
 
         model.addAttribute("orders", orders);
         model.addAttribute("activeTab", "order");
+        model.addAttribute("currentMenu", "order");
 
         return "member/mypage";
     }
@@ -246,6 +250,7 @@ public class MemberController {
                 addressService.getAddressList(loginUser.getId()));
 
         model.addAttribute("activeTab", "address");
+        model.addAttribute("currentMenu", "address");
 
         return "member/mypage";
     }

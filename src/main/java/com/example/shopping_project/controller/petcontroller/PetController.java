@@ -30,19 +30,25 @@ public class PetController {
         List<PetEntity> pets = petService.getPetsByMember(loginUser.getId());
         model.addAttribute("pets", pets);
 
+        model.addAttribute("currentMenu", "pets");
+
         return "pet/pet-list";
+
     }
 
     // 반려동물 등록 페이지 이동
     @GetMapping("/mypage/pets/new")
-    public String petForm(HttpSession session) {
+    public String petForm(HttpSession session, Model model) {
         MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
 
         if(loginUser == null) {
             return "redirect:/login";
         }
 
+        model.addAttribute("currentMenu", "pets");
+
         return "pet/pet-form";
+
     }
 
     // 반려동물 등록 저장
@@ -57,6 +63,7 @@ public class PetController {
         petService.registerPet(loginUser.getUsername(), dto);
 
         return "redirect:/mypage/pets";
+
     }
 
     // 반려동물 삭제 처리
@@ -72,6 +79,7 @@ public class PetController {
         petService.deletePet(id); // 만약 서비스에 메서드가 없다면 petRepository.deleteById(id);를 쓰셔도 됩니다!
 
         return "redirect:/mypage/pets";
+
     }
 
     // 수정 페이지 이동
@@ -87,7 +95,10 @@ public class PetController {
         PetEntity pet = petService.getPetById(id);
         model.addAttribute("pet", pet);
 
+        model.addAttribute("currentMenu", "pets");
+
         return "pet/pet-edit"; // 수정용 HTML 파일 (아래에서 만들 예정입니다)
+
     }
 
     // 수정 내용 저장
@@ -102,5 +113,6 @@ public class PetController {
         petService.updatePet(id, dto);
 
         return "redirect:/mypage/pets";
+
     }
 }
