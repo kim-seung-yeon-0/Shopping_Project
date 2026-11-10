@@ -39,34 +39,49 @@
                 등록된 반려동물 목록을 확인할 수 있습니다.
             </p>
 
-            <!-- 반려동물 목록 테이블 -->
-            <table class="table" style="font-size: 14px;">
-                <thead>
-                <tr>
-                    <th>이름</th>
-                    <th>종류</th>
-                    <th>견종/묘종</th>
-                    <th>성별</th>
-                    <th>몸무게</th>
-                </tr>
-                </thead>
-                <tbody>
-                <!-- 등록된 펫이 없을 경우 -->
-                <tr th:if="${#lists.isEmpty(pets)}">
-                    <td colspan="5" style="padding: 40px; color: #777;">
-                        등록된 반려동물이 없습니다. 반려동물을 추가해 보세요!
-                    </td>
-                </tr>
-                <!-- 펫이 있을 경우 반복문 -->
-                <tr th:each="pet : ${pets}">
-                    <td th:text="${pet.name}" style="font-weight: 600;">이름</td>
-                    <td th:text="${pet.petType}">종류</td>
-                    <td th:text="${pet.breed}">품종</td>
-                    <td th:text="${pet.gender}">성별</td>
-                    <td th:text="${pet.weight} + 'kg'">몸무게</td>
-                </tr>
-                </tbody>
-            </table>
+            <!-- 1. 등록된 반려동물이 없을 때 -->
+            <div class="empty-state" th:if="${pets == null or #lists.isEmpty(pets)}" style="text-align: center; padding: 40px; color: #777; background: #f9f9f9; border-radius: 8px;">
+                등록된 반려동물이 없습니다. 반려동물을 추가해 보세요!
+            </div>
+
+            <!-- 2. 등록된 반려동물이 있을 때 (명함형 카드 그리드) -->
+            <div class="product-grid" th:unless="${pets == null or #lists.isEmpty(pets)}" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+
+                <!-- 개별 명함 카드 (반복문) -->
+                <div class="product-card" style="padding: 20px; border: 1px solid #eee; border-radius: 8px; background: #fff;" th:each="pet : ${pets}">
+
+                    <!-- 동물 종류 & 이름 헤더 -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 12px;">
+                        <span style="font-size: 13px; font-weight: bold; color: #2563eb; background: #eff6ff; padding: 3px 8px; border-radius: 4px;" th:text="${pet.petType}">강아지</span>
+                        <span style="font-size: 18px; font-weight: 700; color: #222;" th:text="${pet.name}">초코</span>
+                    </div>
+
+                    <!-- 상세 프로필 정보 (엔티티 필드 매칭) -->
+                    <div style="font-size: 14px; color: #555; line-height: 1.8;">
+                        <p><strong>견종/묘종:</strong> <span th:text="${pet.breed}">푸들</span></p>
+                        <p><strong>생일:</strong> <span th:text="${pet.birthDate}">2022-01-01</span></p>
+                        <p><strong>성별:</strong> <span th:text="${pet.gender}">MALE</span></p>
+                        <p><strong>중성화:</strong> <span th:text="${pet.isNeutered} ? 'O' : 'X'">O</span></p>
+                        <p><strong>몸무게:</strong> <span th:text="${pet.weight}">4.5</span> kg</p>
+                    </div>
+
+                    <!-- 알러지 정보 영역 (hasAllergy가 true일 때만 표시) -->
+                    <div style="margin-top: 15px; padding-top: 12px; border-top: 1px dashed #eee;" th:if="${pet.hasAllergy}">
+                        <div style="font-size: 12px; font-weight: bold; color: #dc2626; margin-bottom: 4px;">🚨 알러지 주의 성분</div>
+                        <div style="font-size: 13px; color: #333; background: #fffaf0; border: 1px solid #fbd38d; padding: 6px 10px; border-radius: 6px;" th:text="${pet.allergyInfo}">
+                            소고기, 계란
+                        </div>
+                    </div>
+
+                    <!-- 수정 / 삭제 버튼 -->
+                    <div style="margin-top: 20px; display: flex; gap: 8px;">
+                        <a th:href="@{/mypage/pets/edit(id=${pet.id})}" class="btn btn-secondary" style="flex: 1; padding: 6px; font-size: 13px; text-align: center;">수정</a>
+                        <a th:href="@{/mypage/pets/delete(id=${pet.id})}" class="btn btn-danger" style="flex: 1; padding: 6px; font-size: 13px; text-align: center;" onclick="return confirm('정말 삭제하시겠습니까?');">삭제</a>
+                    </div>
+
+                </div>
+
+            </div>
 
         </div>
     </div>
