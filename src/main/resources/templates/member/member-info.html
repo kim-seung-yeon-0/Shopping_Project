@@ -18,7 +18,7 @@
 
     <div style="display: flex; max-width: 1200px; margin: 0 auto; gap: 30px; align-items: flex-start;">
 
-        <!-- 왼쪽 메뉴 -->
+        <!-- 왼쪽 메뉴 (사이드바 통일) -->
         <div style="width: 250px; background: #f8f9fa; padding: 25px 20px; border-radius: 8px; border: 1px solid #eee;">
 
             <h3 style="margin-bottom: 20px; font-size: 18px; color: #333;">
@@ -26,16 +26,17 @@
             </h3>
 
             <ul style="list-style: none; padding: 0; line-height: 2.5; font-size: 14px;">
-				
-				<li><a th:href="@{/mypage/order}" style="color: #555;">주문목록 / 배송조회</a></li> <!-- 임시로 # 처리 -->
-				<li><a th:href="@{/mypage/wishlist}" style="color: #555;">관심상품 (찜)</a></li> <!-- 임시로 # 처리 -->
-                <li><a th:href="@{/mypage/reviews}" style="color: #555;">상품평 관리</a></li> <!-- 임시로 # 처리 -->
+                <li><a th:href="@{/mypage/order}" style="color: #555;">주문목록 / 배송조회</a></li>
+                <li><a th:href="@{/mypage/wishlist}" style="color: #555;">관심상품 (찜)</a></li>
+                <li><a th:href="@{/mypage/reviews}" style="color: #555;">상품평 관리</a></li>
 
                 <li style="border-top: 1px solid #ddd; margin: 10px 0;"></li>
 
+                <li><a th:href="@{/mypage/pets}" style="color: #555;">내 반려동물</a></li>
+                <!-- 회원 정보 조회 활성화 표시 -->
                 <li><a th:href="@{/mypage/member}" style="color: #2563eb; font-weight: bold;">회원 정보 조회</a></li>
+                <!-- 사이드바에서 '회원 정보 수정' 메뉴는 제거함 -->
                 <li><a th:href="@{/mypage/address}" style="color: #555;">배송주소록 관리</a></li>
-
             </ul>
         </div>
 
@@ -52,37 +53,29 @@
 
             <!-- 회원 정보 테이블 -->
             <table class="table" style="text-align: left;">
-
                 <tr>
                     <th style="width: 25%;">아이디</th>
                     <td th:text="${member.username}">아이디</td>
                 </tr>
-
                 <tr>
                     <th>이름</th>
                     <td th:text="${member.name}">이름</td>
                 </tr>
-
                 <tr>
                     <th>이메일</th>
                     <td th:text="${member.email}">이메일</td>
                 </tr>
-
                 <tr>
                     <th>전화번호</th>
                     <td th:text="${member.phone}">전화번호</td>
                 </tr>
-
             </table>
 
             <!-- 회원 정보 수정 버튼 -->
             <div style="text-align: right; margin-top: 25px;">
-
-                <a th:href="@{/mypage/edit}" class="btn btn-primary"
-                   style="padding: 10px 20px;">
+                <a th:href="@{/mypage/edit}" class="btn btn-primary" style="padding: 10px 20px;">
                     회원 정보 수정
                 </a>
-
             </div>
 
         </div>

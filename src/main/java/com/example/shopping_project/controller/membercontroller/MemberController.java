@@ -2,13 +2,15 @@ package com.example.shopping_project.controller.membercontroller;
 
 import com.example.shopping_project.dto.memberdto.MemberJoinDto;
 import com.example.shopping_project.dto.memberdto.MemberLoginDto;
-import com.example.shopping_project.entity.memberentity.MemberEntity;
-import com.example.shopping_project.service.memberservice.MemberService;
-import com.example.shopping_project.service.review.ReviewService;
+import com.example.shopping_project.dto.petdto.PetSaveDto;
 import com.example.shopping_project.dto.review.ReviewResponseDTO;
-import com.example.shopping_project.dto.order.OrderResponseDTO;
-import com.example.shopping_project.service.order.OrderService;
+import com.example.shopping_project.entity.memberentity.MemberEntity;
+import com.example.shopping_project.entity.petentity.PetEntity;
 import com.example.shopping_project.service.addressservice.AddressService;
+import com.example.shopping_project.service.memberservice.MemberService;
+import com.example.shopping_project.service.order.OrderService;
+import com.example.shopping_project.service.petservice.PetService;
+import com.example.shopping_project.service.review.ReviewService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -27,6 +29,7 @@ public class MemberController {
     private final ReviewService reviewService;
     private final OrderService orderService;
     private final AddressService addressService;
+    private final PetService petService;
 
     // 회원가입 페이지
     @GetMapping("/signup")
@@ -208,43 +211,52 @@ public class MemberController {
         return "forward:/wishlist";
     }
 
-    // 마이페이지 주문목록 / 배송조회
+    //임시테스트용 추가 경로설정 필요
+    // 1. 주문목록 / 배송조회
     @GetMapping("/mypage/order")
-    public String orderList(HttpSession session, Model model) {
-
-        MemberEntity loginUser =
-                (MemberEntity) session.getAttribute("loginUser");
-
-        if (loginUser == null) {
-            return "redirect:/login";
-        }
-
-        List<OrderResponseDTO> orders =
-                orderService.getOrderList(loginUser.getId());
-
-        model.addAttribute("orders", orders);
-        model.addAttribute("activeTab", "order");
-
-        return "member/mypage";
+    public String orderList() {
+        return "order/order-list";
     }
 
-    // 마이페이지 배송지 관리
-    @GetMapping("/mypage/address")
-    public String addressManagement(HttpSession session, Model model) {
+    // 내 반려동물 메뉴 추가_261109
+    @GetMapping("/mypage/pets")
+    public String petList(HttpSession session, Model model) {
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
 
-        MemberEntity loginUser =
-                (MemberEntity) session.getAttribute("loginUser");
-
-        if (loginUser == null) {
+        if(loginUser == null) {
             return "redirect:/login";
         }
 
-        model.addAttribute("addresses",
-                addressService.getAddressList(loginUser.getId()));
+        List<PetEntity> pets = petService.getPetsByMember(loginUser.getId());
+        model.addAttribute("pets", pets);
 
-        model.addAttribute("activeTab", "address");
+        return "pet/pet-list";
+    }
 
-        return "member/mypage";
+    // 반려동물 등록 페이지 이동
+    @GetMapping("/mypage/pets/new")
+    public String petForm(HttpSession session) {
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if(loginUser == null) {
+            return "redirect:/login";
+        }
+
+        return "pet/pet-form";
+    }
+
+    // 반려동물 등록 저장
+    @PostMapping("/mypage/pets/add")
+    public String addPet(PetSaveDto dto, HttpSession session) {
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if(loginUser == null) {
+            return "redirect:/login";
+        }
+
+        petService.registerPet(loginUser.getUsername(), dto);
+
+        return "redirect:/mypage/pets";
     }
 }
 

@@ -36,15 +36,15 @@
             <div th:if="${session.loginUser != null}" style="display:flex; align-items:center; gap:18px;">
 
                 <!-- 일반회원과 관리자 이름 -->
-                <a th:href="@{/mypage/order}" style="text-decoration:none; color:inherit;">
+                <a th:href="@{/mypage}" style="text-decoration:none; color:inherit;"> <!-- 이름 클릭시 MY쇼핑 페이지가 화면에 나오게 수정_261109 -->
                     <span th:text="${session.loginUser.name + '님'}">사용자님</span>
                 </a>
 
                 <!-- 관리자 전용 메뉴 -->
                 <th:block th:if="${session.loginUser.role == 'ADMIN'}">
                     <a th:href="@{/logout}">로그아웃</a>
-                    <a th:href="@{/admin/products}" style="color: #2563eb; font-weight: bold;">상품관리</a> <!-- 임시로 # 처리 -->
-                    <a th:href="@{/admin/orders}">주문관리</a> <!-- 임시로 # 처리 -->
+                    <a th:href="@{/admin/products}" style="color: #2563eb; font-weight: bold;">상품관리</a>
+                    <a th:href="@{/admin/orders}">주문관리</a>
                     <a th:href="@{/admin/members}">고객관리</a>
                 </th:block>
 
@@ -56,10 +56,7 @@
                 </th:block>
 
             </div>
-
         </nav>
-
-
     </div>
 </header>
 

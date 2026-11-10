@@ -201,6 +201,33 @@ CREATE TABLE IF NOT EXISTS wishlists (
 
 
 -- =========================================================
+-- 9. 반려동물
+-- =========================================================
+CREATE TABLE IF NOT EXISTS pets (
+                                    pet_id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                    member_id       BIGINT NOT NULL,
+                                    pet_type        VARCHAR(10)  NOT NULL COMMENT 'DOG 또는 CAT',
+    name            VARCHAR(50)  NOT NULL COMMENT '반려동물 이름',
+    breed           VARCHAR(50)  COMMENT '견종 또는 묘종',
+    birth_date      DATE         COMMENT '생일',
+    gender          VARCHAR(10)  NOT NULL COMMENT '성별 (MALE 또는 FEMALE)',
+    is_neutered     BOOLEAN      NOT NULL DEFAULT FALSE COMMENT '중성화 여부 (TRUE/FALSE)',
+    weight          DECIMAL(5,2) COMMENT '몸무게 (kg)',
+    has_allergy     BOOLEAN      NOT NULL DEFAULT FALSE COMMENT '알러지 유무',
+    allergy_info    VARCHAR(255) COMMENT '알러지 상세 내용',
+    created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_pets_member
+    FOREIGN KEY (member_id) REFERENCES members(member_id)
+    ON DELETE CASCADE,
+    CONSTRAINT chk_pets_type CHECK (pet_type IN ('DOG', 'CAT')),
+    CONSTRAINT chk_pets_weight CHECK (weight >= 0),
+    INDEX idx_pets_member (member_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- =========================================================
 -- 생성 확인
 -- =========================================================
 SHOW TABLES;
