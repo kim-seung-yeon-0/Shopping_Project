@@ -133,63 +133,8 @@
 
     <div style="display: flex; max-width: 1200px; margin: 0 auto; gap: 30px; align-items: flex-start;">
 
-        <!-- 왼쪽 사이드바 -->
-        <div style="width: 250px; flex-shrink: 0; background: #f8f9fa; padding: 25px 20px; border-radius: 8px; border: 1px solid #eee;">
-
-            <h3 style="margin-bottom: 20px; font-size: 18px; color: #333; font-weight: 700;">
-                MY 쇼핑
-            </h3>
-
-            <ul style="list-style: none; padding: 0; line-height: 2.5; font-size: 14px;">
-
-                <li>
-                    <a th:href="@{/mypage/order}"
-                       th:classappend="${activeTab == 'order'} ? ' active' : ''">
-                        주문목록 / 배송조회
-                    </a>
-                </li>
-
-                <li>
-                    <a th:href="@{/mypage/wishlist}"
-                       th:classappend="${activeTab == 'wishlist'} ? ' active' : ''">
-                        관심상품 (찜)
-                    </a>
-                </li>
-
-                <li>
-                    <a th:href="@{/mypage/reviews}"
-                       th:classappend="${activeTab == 'reviews'} ? ' active' : ''">
-                        상품평 관리
-                    </a>
-                </li>
-
-                <li style="border-top: 1px solid #ddd; margin: 10px 0;"></li>
-
-                <!-- 내 반려동물 메뉴 추가_261109 -->
-                <li><a th:href="@{/mypage/pets}" style="color: #555;"></a></li>
-
-                <li>
-                    <a th:href="@{/mypage/member}" style="color: #555;">
-                        회원 정보 조회
-                    </a>
-                </li>
-
-                <!-- 메뉴에서 없앰_20261109
-                <li>
-                    <a th:href="@{/mypage/edit}" style="color: #555;">
-                        회원 정보 수정
-                    </a>
-                </li> -->
-
-                <li>
-                    <a th:href="@{/mypage/address}"
-                       th:classappend="${activeTab == 'address'} ? ' active' : ''">
-                        배송주소록 관리
-                    </a>
-                </li>
-
-            </ul>
-        </div>
+        <!-- 왼쪽 공통 사이드바 -->
+        <div th:replace="~{fragments/mypage-sidebar :: sidebar}"></div>
 
         <!-- 오른쪽 본문 영역 -->
         <div style="flex-grow: 1; min-width: 0; background: #fff; padding: 40px; border: 1px solid #eee; border-radius: 8px;">

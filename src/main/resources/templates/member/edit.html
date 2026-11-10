@@ -18,26 +18,8 @@
 
     <div style="display: flex; max-width: 1200px; margin: 0 auto; gap: 30px; align-items: flex-start;">
 
-        <!-- 왼쪽 메뉴 (다른 마이페이지와 완벽히 동일한 사이드바) -->
-        <div style="width: 250px; background: #f8f9fa; padding: 25px 20px; border-radius: 8px; border: 1px solid #eee;">
-
-            <h3 style="margin-bottom: 20px; font-size: 18px; color: #333;">
-                MY 쇼핑
-            </h3>
-
-            <ul style="list-style: none; padding: 0; line-height: 2.5; font-size: 14px;">
-                <li><a th:href="@{/mypage/order}" style="color: #555;">주문목록 / 배송조회</a></li>
-                <li><a th:href="@{/mypage/wishlist}" style="color: #555;">관심상품 (찜)</a></li>
-                <li><a th:href="@{/mypage/reviews}" style="color: #555;">상품평 관리</a></li>
-
-                <li style="border-top: 1px solid #ddd; margin: 10px 0;"></li>
-
-                <li><a th:href="@{/mypage/pets}" style="color: #555;">내 반려동물</a></li>
-                <li><a th:href="@{/mypage/member}" style="color: #555;">회원 정보 조회</a></li>
-                <!-- 사이드바에서 '회원 정보 수정' 메뉴는 제외함 -->
-                <li><a th:href="@{/mypage/address}" style="color: #555;">배송주소록 관리</a></li>
-            </ul>
-        </div>
+        <!-- 왼쪽 공통 사이드바 -->
+        <div th:replace="~{fragments/mypage-sidebar :: sidebar}"></div>
 
         <!-- 오른쪽 수정 폼 영역 -->
         <div style="flex-grow: 1; background: #fff; padding: 40px; border: 1px solid #eee; border-radius: 8px;">

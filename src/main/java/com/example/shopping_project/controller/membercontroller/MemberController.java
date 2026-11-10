@@ -2,6 +2,7 @@ package com.example.shopping_project.controller.membercontroller;
 
 import com.example.shopping_project.dto.memberdto.MemberJoinDto;
 import com.example.shopping_project.dto.memberdto.MemberLoginDto;
+import com.example.shopping_project.dto.order.OrderResponseDTO;
 import com.example.shopping_project.dto.petdto.PetSaveDto;
 import com.example.shopping_project.dto.review.ReviewResponseDTO;
 import com.example.shopping_project.entity.memberentity.MemberEntity;
@@ -211,11 +212,24 @@ public class MemberController {
         return "forward:/wishlist";
     }
 
-    //임시테스트용 추가 경로설정 필요
-    // 1. 주문목록 / 배송조회
+    // 마이페이지 주문목록 / 배송조회
     @GetMapping("/mypage/order")
-    public String orderList() {
-        return "order/order-list";
+    public String orderList(HttpSession session, Model model) {
+
+        MemberEntity loginUser =
+                (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
+
+        List<OrderResponseDTO> orders =
+                orderService.getOrderList(loginUser.getId());
+
+        model.addAttribute("orders", orders);
+        model.addAttribute("activeTab", "order");
+
+        return "member/mypage";
     }
 
     // 내 반려동물 메뉴 추가_261109
@@ -231,6 +245,25 @@ public class MemberController {
         model.addAttribute("pets", pets);
 
         return "pet/pet-list";
+    }
+
+    // 마이페이지 배송지 관리
+    @GetMapping("/mypage/address")
+    public String addressManagement(HttpSession session, Model model) {
+
+        MemberEntity loginUser =
+                (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute("addresses",
+                addressService.getAddressList(loginUser.getId()));
+
+        model.addAttribute("activeTab", "address");
+
+        return "member/mypage";
     }
 
     // 반려동물 등록 페이지 이동
