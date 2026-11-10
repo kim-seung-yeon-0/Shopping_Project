@@ -56,4 +56,9 @@ public class PetService {
     public List<PetEntity> getPetsByMember(Long memberId) {
         return petRepository.findByMemberId(memberId);
     }
+
+    // 반려동물 삭제
+    public void deletePet(Long id) {
+        petRepository.deleteById(id);
+    }
 }
