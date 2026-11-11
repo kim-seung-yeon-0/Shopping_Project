@@ -100,6 +100,7 @@ public class OrderController {
     public String buyNowForm(
             @RequestParam Long productId,
             @RequestParam Integer quantity,
+            @RequestParam(defaultValue = "false") boolean allergyConfirmed,
             HttpSession session,
             Model model) {
 
@@ -118,7 +119,7 @@ public class OrderController {
         model.addAttribute("buyNowProduct", product);
         model.addAttribute("buyNowQuantity", quantity);
         model.addAttribute("isDirectPurchase", true);
-
+        model.addAttribute("allergyConfirmed", allergyConfirmed);
 
         return "order/order-form";
     }
@@ -185,6 +186,7 @@ public class OrderController {
             @RequestParam Integer quantity,
             @RequestParam String recipient,
             @RequestParam String shippingAddress,
+            @RequestParam(defaultValue = "false") boolean allergyConfirmed,
             HttpSession session,
             Model model) {
 
@@ -193,6 +195,27 @@ public class OrderController {
 
         if (loginUser == null) {
             return "redirect:/login";
+        }
+
+        // 주문 생성 직전 서버에서 알레르기 재검사
+        String warning = cartItemService.checkAllergy(
+                loginUser.getId(), productId);
+
+        // 알레르기 경고가 있는데 아직 확인하지 않은 경우
+        if (warning != null && !allergyConfirmed) {
+
+            ProductEntity product =
+                    productService.getActiveProduct(productId);
+
+            addDefaultAddressToModel(loginUser.getId(), model);
+
+            model.addAttribute("buyNowProduct", product);
+            model.addAttribute("buyNowQuantity", quantity);
+            model.addAttribute("isDirectPurchase", true);
+            model.addAttribute("allergyConfirmed", false);
+            model.addAttribute("allergyWarning", warning);
+
+            return "order/order-form";
         }
 
         OrderCreateRequestDTO request = new OrderCreateRequestDTO();

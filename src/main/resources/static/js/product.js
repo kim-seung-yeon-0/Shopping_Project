@@ -21,7 +21,7 @@
 })();
 
 /* 바로구매 */
-function buyNow(productId) {
+async function buyNow(productId) {
 
     const quantityInput = document.getElementById('quantity');
 
@@ -33,20 +33,54 @@ function buyNow(productId) {
     const quantity = parseInt(quantityInput.value, 10);
     const maxStock = parseInt(quantityInput.max, 10);
 
-    // 수량 확인
     if (!Number.isInteger(quantity) || quantity < 1) {
         alert('구매 수량을 1개 이상 입력해주세요.');
         quantityInput.value = 1;
         return;
     }
 
-    // 재고 확인
     if (Number.isInteger(maxStock) && quantity > maxStock) {
-        alert('재고가 부족합니다. 최대 구매 가능 수량은 ' + maxStock + '개입니다.');
+        alert('재고가 부족합니다. 최대 구매 가능 수량은 '
+            + maxStock + '개입니다.');
         quantityInput.value = maxStock;
         return;
     }
 
-    // 주문서 페이지로 이동
-    location.href = `/orders/buy-now?productId=${productId}&quantity=${quantity}`;
+    try {
+
+        const formData = new FormData();
+        formData.append('productId', productId);
+
+        const response = await fetch('/cart/check-allergy', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            const errorMessage = await response.text();
+            alert(errorMessage || '알레르기 검사에 실패했습니다.');
+            return;
+        }
+
+        const warning = await response.text();
+
+        // 알레르기 경고가 있으면 사용자 확인
+        if (warning && !confirm(
+            warning + '\n그래도 구매하시겠습니까?'
+        )) {
+            return;
+        }
+
+        // 검사 완료 및 사용자 확인 후 주문서 이동
+        location.href =
+            `/orders/buy-now?productId=${productId}`
+            + `&quantity=${quantity}`
+            + '&allergyConfirmed=true';
+
+    } catch (error) {
+
+        console.error(error);
+        alert('알레르기 검사 중 오류가 발생했습니다.');
+
+    }
 }

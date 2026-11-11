@@ -193,6 +193,11 @@
                    name="quantity"
                    th:value="${buyNowQuantity}">
 
+            <input type="hidden"
+                   name="allergyConfirmed"
+                   id="allergyConfirmed"
+                   th:value="${allergyConfirmed != null ? allergyConfirmed : false}">
+
             <h3>주문 상품</h3>
 
             <div class="order-item">
@@ -213,6 +218,14 @@
             </div>
 
         </section>
+
+        <div th:if="${allergyWarning != null}"
+             id="allergyWarningMessage"
+             style="white-space: pre-line; color: #c0392b;
+            background: #fff3f3; padding: 15px;
+            border-radius: 6px; margin-top: 15px;"
+             th:text="${allergyWarning}">
+        </div>
 
         <!-- 장바구니 주문 상품 -->
         <section class="order-section" th:unless="${isDirectPurchase}">
@@ -424,6 +437,37 @@
 
         const addForm = document.getElementById("addressAddForm");
         const errorMessage = document.getElementById("addressError");
+
+        // 서버에서 알레르기 경고와 함께 주문서를 다시 보여준 경우
+        const orderForm = document.getElementById("orderForm");
+        const allergyConfirmedInput =
+            document.getElementById("allergyConfirmed");
+
+        if (orderForm && allergyConfirmedInput) {
+
+            orderForm.addEventListener("submit", function (event) {
+
+                const warningElement =
+                    document.getElementById("allergyWarningMessage");
+
+                // 서버 재검사에서 경고가 확인된 경우에만 추가 확인
+                if (warningElement
+                    && allergyConfirmedInput.value !== "true") {
+
+                    const confirmed = confirm(
+                        warningElement.textContent
+                        + "\n그래도 구매하시겠습니까?"
+                    );
+
+                    if (!confirmed) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    allergyConfirmedInput.value = "true";
+                }
+            });
+        }
 
         // 배송지 주소 문자열 만들기
         function makeFullAddress(zipcode, address, detail) {

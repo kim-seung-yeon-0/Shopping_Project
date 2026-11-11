@@ -75,6 +75,29 @@ public class CartItemController {
         }
     }
 
+    @PostMapping("/check-allergy")
+    @ResponseBody
+    public ResponseEntity<String> checkAllergy(
+            @RequestParam Long productId,
+            @SessionAttribute(name = "loginUser", required = false)
+            MemberEntity loginUser) {
+
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("로그인 후 이용해주세요.");
+        }
+
+        try {
+            String warning = cartItemService.checkAllergy(
+                    loginUser.getId(), productId);
+
+            return ResponseEntity.ok(warning == null ? "" : warning);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
     /**
      * 장바구니 수량 변경
      */
