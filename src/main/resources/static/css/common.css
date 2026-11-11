@@ -364,14 +364,59 @@ textarea.form-control {
     display: flex;
     gap: 50px;
     margin-top: 30px;
+    align-items: flex-start;
+}
+
+.product-gallery {
+    width: 50%;
 }
 
 .product-detail-image {
-    width: 50%;
+    width: 100%;
     aspect-ratio: 1 / 1;
     object-fit: cover;
     border-radius: 8px;
     background-color: #f8f8f8;
+}
+
+.product-thumbs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.product-thumb {
+    position: relative;
+    padding: 0;
+    border: 2px solid #e5e5e5;
+    border-radius: 8px;
+    background: #fff;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.product-thumb img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+.product-thumb .thumb-label {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 11px;
+}
+
+.product-thumb.is-active,
+.product-thumb:hover {
+    border-color: #2563eb;
 }
 
 .product-detail-info {
@@ -424,6 +469,51 @@ textarea.form-control {
     margin: 20px 0;
     white-space: pre-line;
     line-height: 1.7;
+}
+
+.product-summary {
+    margin: 16px 0 20px;
+    color: #555;
+    line-height: 1.6;
+}
+
+.product-detail-body {
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid #ececec;
+}
+
+.product-detail-title {
+    margin: 0 0 18px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.product-detail-content {
+    white-space: pre-line;
+    line-height: 1.85;
+    color: #333;
+    font-size: 15px;
+    margin-bottom: 28px;
+}
+
+.product-detail-meta {
+    padding: 20px 22px;
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 10px;
+}
+
+.product-detail-meta h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.product-detail-meta ul {
+    margin: 0;
+    padding-left: 18px;
+    color: #555;
+    line-height: 1.8;
 }
 
 .product-actions {
@@ -510,6 +600,27 @@ textarea.form-control {
     max-width: 640px;
 }
 
+.admin-form-actions {
+    max-width: 640px;
+    margin-top: 16px;
+    display: grid;
+    gap: 10px;
+}
+
+.admin-image-preview {
+    margin-top: 12px;
+    max-width: 220px;
+}
+
+.admin-image-preview .product-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
 .narrow {
     max-width: 720px;
 }
@@ -523,6 +634,54 @@ textarea.form-control {
 .check-row {
     display: flex;
     align-items: center;
+}
+
+/* 상품등록 카테고리 칩 */
+.category-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.category-chip {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    margin: 0;
+}
+
+.category-chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.category-chip span {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid #d0d7de;
+    border-radius: 999px;
+    background: #fff;
+    color: #333;
+    font-size: 14px;
+    line-height: 1.3;
+}
+
+.category-chip input:focus-visible + span {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.category-chip input:checked + span {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 700;
+}
+
+.category-chip:hover span {
+    border-color: #93c5fd;
 }
 
 .category-nav a.is-active {
@@ -734,6 +893,7 @@ textarea.form-control {
         gap: 20px;
     }
 
+    .product-gallery,
     .product-detail-image {
         width: 100%;
     }
@@ -830,4 +990,124 @@ textarea.form-control {
     .product-filter .form-control {
         width: 100%;
     }
+}
+
+/* ========================================
+   왼쪽 필터 사이드바 (금액/카테고리/동물)
+======================================== */
+
+.shop-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+
+.filter-sidebar {
+    position: sticky;
+    top: 20px;
+    padding: 18px 16px;
+    background: #fafafa;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+}
+
+.filter-group + .filter-group {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.filter-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #222;
+}
+
+.filter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.filter-list li + li {
+    margin-top: 4px;
+}
+
+.filter-list a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: #444;
+    text-decoration: none;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.filter-list a:hover {
+    background: #f0f0f0;
+    color: #111;
+}
+
+.filter-list a.is-active {
+    background: #ececec;
+    color: #c0392b;
+    font-weight: 700;
+}
+
+.filter-price a.is-active {
+    color: #1f6feb;
+}
+
+.shop-content .section-title {
+    margin-bottom: 12px;
+}
+
+@media (max-width: 900px) {
+    .shop-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-sidebar {
+        position: static;
+    }
+
+}
+
+/* ========================================
+   상품평 관리 버튼
+======================================== */
+
+.review-edit-btn,
+.review-delete-btn {
+    padding: 7px 14px;
+    border: none;
+    border-radius: 5px;
+    font-size: 13px;
+    cursor: pointer;
+    margin: 0 3px;
+    color: white;
+}
+
+.review-edit-btn {
+    background-color: #2563eb;
+}
+
+.review-edit-btn:hover {
+    background-color: #1d4ed8;
+}
+
+.review-delete-btn {
+    background-color: #ef4444;
+}
+
+.review-delete-btn:hover {
+    background-color: #dc2626;
+}
+
+/* 마이페이지 선택 메뉴 */
+.active {
+    color: #2563eb !important;
+    font-weight: bold;
 }

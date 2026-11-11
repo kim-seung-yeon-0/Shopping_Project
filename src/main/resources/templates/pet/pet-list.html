@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetShop | 내 반려동물</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+</head>
+
+<body>
+
+<!-- 공통 헤더 -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<!-- 메인 콘텐츠 -->
+<main class="page-container">
+
+    <!-- 회원 정보 조회 페이지와 완벽히 동일한 Flexbox 구조 적용 -->
+    <div style="display: flex; max-width: 1200px; margin: 0 auto; gap: 30px; align-items: flex-start;">
+
+        <!-- 왼쪽 공통 사이드바 -->
+        <div th:replace="~{fragments/mypage-sidebar :: sidebar}"></div>
+
+        <!-- 오른쪽 본문 영역 -->
+        <div style="flex-grow: 1; background: #fff; padding: 40px; border: 1px solid #eee; border-radius: 8px;">
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h1 class="section-title" style="font-size: 24px; margin: 0;">
+                    내 반려동물 관리
+                </h1>
+                <!-- 반려동물 등록 폼 페이지로 이동하는 버튼 -->
+                <a th:href="@{/mypage/pets/new}" class="btn btn-primary" style="padding: 10px 16px; font-size: 14px;">
+                    반려동물 추가하기
+                </a>
+            </div>
+
+            <p style="color: #777; font-size: 14px; margin-bottom: 25px;">
+                등록된 반려동물 목록을 확인할 수 있습니다.
+            </p>
+
+            <!-- 1. 등록된 반려동물이 없을 때 -->
+            <div class="empty-state" th:if="${pets == null or #lists.isEmpty(pets)}" style="text-align: center; padding: 40px; color: #777; background: #f9f9f9; border-radius: 8px;">
+                등록된 반려동물이 없습니다. 반려동물을 추가해 보세요!
+            </div>
+
+            <!-- 2. 등록된 반려동물이 있을 때 (명함형 카드 그리드) -->
+            <div class="product-grid" th:unless="${pets == null or #lists.isEmpty(pets)}" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+
+                <!-- 개별 명함 카드 (반복문) -->
+                <div class="product-card" style="padding: 20px; border: 1px solid #eee; border-radius: 8px; background: #fff;" th:each="pet : ${pets}">
+
+                    <!-- 동물 종류 & 이름 헤더 -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 12px;">
+                        <span style="font-size: 13px; font-weight: bold; color: #2563eb; background: #eff6ff; padding: 3px 8px; border-radius: 4px;" th:text="${pet.petType}">강아지</span>
+                        <span style="font-size: 18px; font-weight: 700; color: #222;" th:text="${pet.name}">초코</span>
+                    </div>
+
+                    <!-- 상세 프로필 정보 (엔티티 필드 매칭) -->
+                    <div style="font-size: 14px; color: #555; line-height: 1.8;">
+                        <p><strong>견종/묘종:</strong> <span th:text="${pet.breed}">푸들</span></p>
+                        <p><strong>생일:</strong> <span th:text="${pet.birthDate}">2022-01-01</span></p>
+                        <p><strong>성별:</strong> <span th:text="${pet.gender}">MALE</span></p>
+                        <p><strong>중성화:</strong> <span th:text="${pet.isNeutered} ? 'O' : 'X'">O</span></p>
+                        <p><strong>몸무게:</strong> <span th:text="${pet.weight}">4.5</span> kg</p>
+                    </div>
+
+                    <!-- 알러지 정보 영역 (hasAllergy가 true일 때만 표시) -->
+                    <div style="margin-top: 15px; padding-top: 12px; border-top: 1px dashed #eee;" th:if="${pet.hasAllergy}">
+                        <div style="font-size: 12px; font-weight: bold; color: #dc2626; margin-bottom: 4px;">🚨 알러지 주의 성분</div>
+                        <div style="font-size: 13px; color: #333; background: #fffaf0; border: 1px solid #fbd38d; padding: 6px 10px; border-radius: 6px;" th:text="${pet.allergyInfo}">
+                            소고기, 계란
+                        </div>
+                    </div>
+
+                    <style>
+                        /* 삭제 버튼에 마우스 올렸을 때 수정 버튼처럼 살짝 어두워지는 효과 주기 */
+                        .btn-danger:hover {
+                            filter: brightness(85%);
+                        }
+                    </style>
+
+                    <!-- 수정 / 삭제 버튼 -->
+                    <div style="margin-top: 20px; display: flex; gap: 8px;">
+                        <!-- 수정 버튼 -->
+                        <a th:href="@{/mypage/pets/edit(id=${pet.id})}" class="btn btn-secondary" title="수정" style="flex: 1; padding: 6px; display: inline-flex; align-items: center; justify-content: center;">
+                            <img th:src="@{/images/pets/pet-edit.png}" alt="수정" style="width: 16px; height: 16px; image-rendering: pixelated; filter: contrast(130%);">
+                        </a>
+
+                        <!-- 삭제 버튼 -->
+                        <a th:href="@{/mypage/pets/delete(id=${pet.id})}" class="btn btn-danger" title="삭제" style="flex: 1; padding: 6px; display: inline-flex; align-items: center; justify-content: center;" onclick="return confirm('정말 삭제하시겠습니까?');">
+                            <img th:src="@{/images/pets/pet-delete.png}" alt="삭제" style="width: 16px; height: 16px; image-rendering: pixelated; filter: contrast(130%);">
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+<!-- 공통 푸터 -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

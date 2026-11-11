@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -34,7 +33,8 @@
         </div>
 
         <!-- 리뷰 작성 -->
-        <div class="review-write-box" th:if="${orderItemId != null}">
+        <div class="review-write-box"
+             th:if="${orderItemId != null and !alreadyReviewed}">
             <h2>리뷰 작성하기</h2>
 
             <form th:action="@{/reviews/create}"
@@ -58,6 +58,10 @@
                         <option value="2">★★ - 아쉬워요</option>
                         <option value="1">★ - 별로예요</option>
                     </select>
+                </div>
+                <div class="review-write-box"
+                     th:if="${orderItemId != null and alreadyReviewed}">
+                    <p>이미 해당 상품의 리뷰를 작성하셨습니다.</p>
                 </div>
 
                 <div class="form-group">

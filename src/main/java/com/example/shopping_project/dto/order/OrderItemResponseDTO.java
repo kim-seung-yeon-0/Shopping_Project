@@ -1,7 +1,10 @@
 package com.example.shopping_project.dto.order;
 
+import lombok.Getter;
+
 import java.math.BigDecimal;
 
+@Getter
 public class OrderItemResponseDTO {
 
     private Long orderItemId;
@@ -22,27 +25,4 @@ public class OrderItemResponseDTO {
         this.totalPrice = totalPrice;
     }
 
-    public Long getOrderItemId() {
-        return orderItemId;
-    }
-
-    public Long getProductId() {
-        return productId;
-    }
-
-    public String getProductName() {
-        return productName;
-    }
-
-    public BigDecimal getUnitPrice() {
-        return unitPrice;
-    }
-
-    public Integer getQuantity() {
-        return quantity;
-    }
-
-    public BigDecimal getTotalPrice() {
-        return totalPrice;
-    }
 }

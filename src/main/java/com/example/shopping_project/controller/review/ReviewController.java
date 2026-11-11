@@ -44,12 +44,19 @@ public class ReviewController {
         model.addAttribute("productId", productId);
 
         // 리뷰 작성 폼 표시 여부
-        MemberEntity loginUser =
-                (MemberEntity) session.getAttribute("loginUser");
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        boolean alreadyReviewed = false;
 
         if (loginUser != null && orderItemId != null) {
             model.addAttribute("orderItemId", orderItemId);
+
+            alreadyReviewed = reviewService.hasReview(
+                    loginUser.getId(), productId
+            );
         }
+
+        model.addAttribute("alreadyReviewed", alreadyReviewed);
 
         return "review/review-list";
     }
@@ -73,13 +80,36 @@ public class ReviewController {
         return "redirect:/reviews/product/" + productId;
     }
 
+    // 마이페이지 상품평 수정 화면
+    @GetMapping("/edit/{reviewId}")
+    public String editReviewForm(
+            @PathVariable Long reviewId,
+            HttpSession session,
+            Model model) {
+
+        MemberEntity loginUser =
+                (MemberEntity) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
+
+        // 본인 리뷰인지 확인하면서 기존 리뷰 조회
+        ReviewResponseDTO review =
+                reviewService.getMyReview(reviewId, loginUser.getId());
+
+        model.addAttribute("review", review);
+
+        return "review/review-edit";
+    }
     // 리뷰 수정
     @PostMapping("/update/{reviewId}")
     public String updateReview(
             @PathVariable Long reviewId,
-            @RequestParam Long productId,
+            @RequestParam(required = false) Long productId,
             @RequestParam Integer rating,
             @RequestParam String content,
+            @RequestParam(defaultValue = "false") boolean fromMypage,
             HttpSession session) {
 
         MemberEntity loginUser =
@@ -96,6 +126,10 @@ public class ReviewController {
                 content
         );
 
+        if (fromMypage) {
+            return "redirect:/mypage/reviews";
+        }
+
         return "redirect:/reviews/product/" + productId;
     }
 
@@ -103,7 +137,8 @@ public class ReviewController {
     @PostMapping("/delete/{reviewId}")
     public String deleteReview(
             @PathVariable Long reviewId,
-            @RequestParam Long productId,
+            @RequestParam(required = false) Long productId,
+            @RequestParam(defaultValue = "false") boolean fromMypage,
             HttpSession session) {
 
         MemberEntity loginUser =
@@ -115,6 +150,12 @@ public class ReviewController {
 
         reviewService.deleteReview(reviewId, loginUser.getId());
 
+        // 마이페이지에서 삭제한 경우
+        if (fromMypage) {
+            return "redirect:/mypage/reviews";
+        }
+
+        // 상품 상세 리뷰 페이지에서 삭제한 경우
         return "redirect:/reviews/product/" + productId;
     }
 }

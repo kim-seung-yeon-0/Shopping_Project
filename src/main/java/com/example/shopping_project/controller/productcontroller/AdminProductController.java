@@ -9,7 +9,11 @@ import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -123,8 +127,14 @@ public class AdminProductController {
         if (!isAdmin(session)) {
             return "redirect:/login";
         }
-        productService.delete(productId);
-        redirectAttributes.addFlashAttribute("message", "상품을 삭제했습니다.");
+        try {
+            productService.delete(productId);
+            redirectAttributes.addFlashAttribute("message", "상품을 삭제했습니다.");
+        } catch (RuntimeException ex) {
+            productService.deactivate(productId);
+            redirectAttributes.addFlashAttribute("message",
+                    "주문·장바구니에서 사용 중인 상품이라 삭제 대신 비활성화했습니다.");
+        }
         return "redirect:/admin/products";
     }
 
@@ -134,25 +144,46 @@ public class AdminProductController {
     }
 
     /**
-     * 회원 담당이 세션에 loginRole=ADMIN 또는 loginMember.role=ADMIN 을 넣으면 통과합니다.
-     * 로컬 개발용으로 adminDev=true 세션도 허용합니다.
+     * 회원 담당 세션 규약에 맞춤:
+     * - 회원 로그인은 loginUser(MemberEntity) 를 넣음
+     * - 추가로 loginRole / loginMember / adminDev 도 허용
+     * MemberController 는 수정하지 않음.
      */
     private boolean isAdmin(HttpSession session) {
-        Object role = session.getAttribute("loginRole");
-        if ("ADMIN".equals(role)) {
+        if (isAdminRole(session.getAttribute("loginRole"))) {
             return true;
         }
-        Object member = session.getAttribute("loginMember");
-        if (member != null) {
-            try {
-                Object memberRole = member.getClass().getMethod("getRole").invoke(member);
-                if ("ADMIN".equals(String.valueOf(memberRole))) {
-                    return true;
-                }
-            } catch (ReflectiveOperationException ignored) {
-                // Member 연동 전
-            }
+        // 회원 모듈 기본 세션 키
+        if (hasAdminRole(session.getAttribute("loginUser"))) {
+            return true;
+        }
+        // 호환용
+        if (hasAdminRole(session.getAttribute("loginMember"))) {
+            return true;
         }
         return Boolean.TRUE.equals(session.getAttribute("adminDev"));
+    }
+
+    private static boolean hasAdminRole(Object member) {
+        if (member == null) {
+            return false;
+        }
+        try {
+            Object memberRole = member.getClass().getMethod("getRole").invoke(member);
+            return isAdminRole(memberRole);
+        } catch (ReflectiveOperationException ignored) {
+            return false;
+        }
+    }
+
+    private static boolean isAdminRole(Object role) {
+        if (role == null) {
+            return false;
+        }
+        String normalized = String.valueOf(role).trim().toUpperCase();
+        if (normalized.startsWith("ROLE_")) {
+            normalized = normalized.substring(5);
+        }
+        return "ADMIN".equals(normalized);
     }
 }

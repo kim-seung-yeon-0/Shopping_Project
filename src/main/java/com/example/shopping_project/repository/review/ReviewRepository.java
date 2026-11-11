@@ -26,4 +26,10 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     // 특정 회원이 특정 상품에 리뷰를 작성했는지 확인
     boolean existsByMemberAndProduct(MemberEntity member, ProductEntity product);
+
+    // 관리자 리뷰 전체 목록 (최신순)
+    List<Review> findAllByOrderByCreatedAtDesc();
+
+    // 관리자 리뷰 검색 (리뷰 내용)
+    List<Review> findByContentContainingIgnoreCaseOrderByCreatedAtDesc(String keyword);
 }

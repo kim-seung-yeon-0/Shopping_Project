@@ -93,31 +93,39 @@ CREATE TABLE IF NOT EXISTS cart_items (
 
 -- =========================================================
 -- 5. 주문
--- order_status: PENDING / PAID / SHIPPING / COMPLETED / CANCELLED
+-- order_status: ORDERED / PREPARING / SHIPPING / COMPLETED / CANCELLED
 -- =========================================================
 CREATE TABLE IF NOT EXISTS orders (
-    order_id         BIGINT AUTO_INCREMENT PRIMARY KEY,
-    member_id        BIGINT NOT NULL,
-    order_number     VARCHAR(40) NOT NULL UNIQUE,
+                                      order_id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                      member_id        BIGINT NOT NULL,
+                                      order_number     VARCHAR(40) NOT NULL UNIQUE,
     total_price      DECIMAL(12, 2) NOT NULL,
-    order_status     VARCHAR(20) NOT NULL DEFAULT 'PENDING',
-    recipient_name   VARCHAR(50) NOT NULL,
-    recipient_phone  VARCHAR(20) NOT NULL,
-    zipcode          VARCHAR(10),
-    address          VARCHAR(255) NOT NULL,
-    address_detail   VARCHAR(255),
-    request_note     VARCHAR(500),
+    order_status     VARCHAR(20) NOT NULL DEFAULT 'ORDERED',
+    recipient        VARCHAR(50) NOT NULL,
+    shipping_address VARCHAR(255) NOT NULL,
     ordered_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                                   ON UPDATE CURRENT_TIMESTAMP,
+    ON UPDATE CURRENT_TIMESTAMP,
+
     CONSTRAINT fk_orders_member
-        FOREIGN KEY (member_id) REFERENCES members(member_id),
-    CONSTRAINT chk_orders_total_price CHECK (total_price >= 0),
-    CONSTRAINT chk_orders_status CHECK (
-        order_status IN ('PENDING', 'PAID', 'SHIPPING', 'COMPLETED', 'CANCELLED')
+    FOREIGN KEY (member_id) REFERENCES members(member_id),
+
+    CONSTRAINT chk_orders_total_price
+    CHECK (total_price >= 0),
+
+    CONSTRAINT chk_orders_status
+    CHECK (
+              order_status IN (
+              'ORDERED',
+              'PREPARING',
+              'SHIPPING',
+              'COMPLETED',
+              'CANCELLED'
+                              )
     ),
+
     INDEX idx_orders_member_date (member_id, ordered_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- =========================================================
@@ -128,7 +136,7 @@ CREATE TABLE IF NOT EXISTS order_items (
     order_item_id    BIGINT AUTO_INCREMENT PRIMARY KEY,
     order_id         BIGINT NOT NULL,
     product_id       BIGINT,
-    product_name     VARCHAR(150) NOT NULL,
+    product_name     VARCHAR(255) NOT NULL,
     unit_price       DECIMAL(12, 2) NOT NULL,
     quantity         INT NOT NULL,
     created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -190,6 +198,33 @@ CREATE TABLE IF NOT EXISTS wishlists (
     CONSTRAINT uq_wishlists_member_product UNIQUE (member_id, product_id),
     INDEX idx_wishlists_member (member_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- =========================================================
+-- 9. 반려동물
+-- =========================================================
+CREATE TABLE IF NOT EXISTS pets (
+                                    pet_id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                    member_id       BIGINT NOT NULL,
+                                    pet_type        VARCHAR(10)  NOT NULL COMMENT 'DOG 또는 CAT',
+    name            VARCHAR(50)  NOT NULL COMMENT '반려동물 이름',
+    breed           VARCHAR(50)  COMMENT '견종 또는 묘종',
+    birth_date      DATE         COMMENT '생일',
+    gender          VARCHAR(10)  NOT NULL COMMENT '성별 (MALE 또는 FEMALE)',
+    is_neutered     BOOLEAN      NOT NULL DEFAULT FALSE COMMENT '중성화 여부 (TRUE/FALSE)',
+    weight          DECIMAL(5,2) COMMENT '몸무게 (kg)',
+    has_allergy     BOOLEAN      NOT NULL DEFAULT FALSE COMMENT '알러지 유무',
+    allergy_info    VARCHAR(255) COMMENT '알러지 상세 내용',
+    created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_pets_member
+    FOREIGN KEY (member_id) REFERENCES members(member_id)
+    ON DELETE CASCADE,
+    CONSTRAINT chk_pets_type CHECK (pet_type IN ('DOG', 'CAT')),
+    CONSTRAINT chk_pets_weight CHECK (weight >= 0),
+    INDEX idx_pets_member (member_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- =========================================================
