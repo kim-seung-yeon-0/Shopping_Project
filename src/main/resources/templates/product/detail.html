@@ -276,27 +276,27 @@
 
 <!-- 스크립트 영역: 장바구니 및 찜하기 AJAX 처리 -->
 <script th:inline="javascript">
-    // 1. 장바구니 담기
-    function addCart(productId) {
-        const quantityInput = document.getElementById('quantity');
-        const quantity = parseInt(quantityInput.value);
-        const maxStock = parseInt(quantityInput.max); // HTML input의 th:max값(재고) 가져오기
-
-        // 💡 재고 초과 검증 추가
-        if (quantity > maxStock) {
-            alert('재고 수량보다 많이 담을 수 없습니다. (현재 재고: ' + maxStock + '개)');
-            quantityInput.value = maxStock; // 최대 재고값으로 자동 보정
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append('productId', productId);
-        formData.append('quantity', quantity);
-
-        fetch('/cart/add', {
-            method: 'POST',
-            body: formData
-        })
+	// 1. 장바구니 담기 (force 파라미터 지원)
+	function addCart(productId, force = false) {
+		const quantityInput = document.getElementById('quantity');
+		const quantity = parseInt(quantityInput.value);
+		const maxStock = parseInt(quantityInput.max);
+		
+		if (quantity > maxStock) {
+			alert('재고 수량보다 많이 담을 수 없습니다. (현재 재고: ' + maxStock + '개)');
+			quantityInput.value = maxStock;
+			return;
+		}
+		
+		const formData = new FormData();
+		formData.append('productId', productId);
+		formData.append('quantity', quantity);
+		formData.append('force', force); // 💡 강제 담기 여부 전달
+		
+		fetch('/cart/add', {
+			method: 'POST',
+			body: formData
+		})
 				.then(response => {
 					if (response.status === 401) {
 						alert('로그인이 필요한 서비스입니다.');
@@ -311,25 +311,29 @@
 					if (!result) return;
 					
 					if (result.ok) {
-						// 💡 서버 응답에 '알레르기 경고'가 포함되어 있다면 팝업(Confirm) 띄우기
+						// 💡 서버 응답이 알레르기 경고 문구인 경우 (아직 저장 안 됨)
 						if (result.body && result.body.includes('알레르기 경고')) {
-							const goCart = confirm(result.body + "\n\n그래도 장바구니에 담으시겠습니까?");
-							if (goCart) {
-								if (confirm('장바구니에 담겼습니다. 장바구니로 이동하시겠습니까?')) {
-									location.href = '/cart';
-								}
+							const forceAdd = confirm(result.body + "\n\n그래도 장바구니에 담으시겠습니까?");
+							
+							// 취소를 누르면 여기서 끝! (DB에 저장 안 됨)
+							if (!forceAdd) {
+								return;
 							}
-						} else {
-							// 일반 성공 처리
-							if (confirm(result.body || '장바구니에 담겼습니다. 장바구니로 이동하시겠습니까?')) {
-								location.href = '/cart';
-							}
+							
+							// 확인을 누르면 force=true를 담아서 장바구니 담기 함수를 다시 호출!
+							addCart(productId, true);
+							return;
+						}
+						
+						// 💡 정상적으로 담겼거나 강제 담기가 완료된 경우
+						if (confirm(result.body + "\n\n장바구니로 이동하시겠습니까?")) {
+							location.href = '/cart';
 						}
 					} else {
 						alert(result.body || '장바구니 담기에 실패했습니다.');
 					}
 				})
-    }
+	}
 
     // 2. 찜하기 (위시리스트 토글)
     function toggleWish(productId) {
