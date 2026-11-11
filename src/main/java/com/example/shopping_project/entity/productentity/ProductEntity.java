@@ -49,6 +49,10 @@ public class ProductEntity {
     @Column(name = "pet_type", nullable = false, length = 20)
     private PetType petType = PetType.COMMON;
 
+    // 알레르기 유발 성분
+    @Column(name = "allergy_info", length = 255)
+    private String allergyInfo;
+
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
@@ -216,5 +220,12 @@ public class ProductEntity {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+    public String getAllergyInfo() {
+        return allergyInfo;
+    }
+
+    public void setAllergyInfo(String allergyInfo) {
+        this.allergyInfo = allergyInfo;
     }
 }
