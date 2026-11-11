@@ -139,8 +139,12 @@
 							
 							<!-- [1번 칸] 왼쪽: 상품 사진 -->
 							<div style="flex-shrink: 0;">
-								<img th:src="${wishlist.product?.imageUrl != null and wishlist.product?.imageUrl != '' ? wishlist.product.imageUrl : '/images/default-product.png'}"
-									 class="product-img" alt="상품 이미지">
+								<img th:src="${#strings.isEmpty(wishlist.product.imageUrl)
+   									? '/images/sample.jpg'
+    								: wishlist.product.imageUrl}"
+									 class="product-img"
+									 alt="상품 이미지"
+									 onerror="this.onerror=null; this.src='/images/sample.jpg';">
 							</div>
 							
 							<!-- [2번 칸] 가운데: 상품 설명 및 재고 -->

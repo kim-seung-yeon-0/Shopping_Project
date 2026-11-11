@@ -152,9 +152,13 @@
 					<input class="form-check-input item-checkbox" type="checkbox" checked
 						   th:attr="data-price=${item.product.price}, data-quantity=${item.quantity}, data-stock=${item.product.stock}"
 						   th:id="'chk-' + ${item.id}" style="width: 20px; height: 20px; cursor: pointer;">
-					
-					<img th:src="${item.product.imageUrl != null and item.product.imageUrl != '' ? item.product.imageUrl : '/images/default-product.png'}"
-						 class="cart-image" alt="상품이미지">
+
+					<img th:src="${#strings.isEmpty(item.product.imageUrl)
+    					? '/images/sample.jpg'
+    					: item.product.imageUrl}"
+						 class="cart-image"
+						 alt="상품이미지"
+						 onerror="this.onerror=null; this.src='/images/sample.jpg';">
 				</div>
 				
 				<!-- [가운데 칸] 상품명, 가격, 재고 및 🚨 알레르기 경고 문구 -->
