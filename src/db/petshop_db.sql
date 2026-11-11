@@ -260,13 +260,3 @@ CREATE TABLE IF NOT EXISTS pets (
 -- 생성 확인
 -- =========================================================
 SHOW TABLES;
-
-
--- ALTER TABLE products
---     ADD COLUMN allergy_info VARCHAR(255)
---     COMMENT '상품 알러지 유발 성분';
-
-ALTER TABLE products
-    ADD COLUMN sales_count INT NOT NULL DEFAULT 0 COMMENT '누적 판매량',
-ADD COLUMN image_url_2 VARCHAR(500) COMMENT '상세 이미지 2',
-ADD COLUMN image_url_3 VARCHAR(500) COMMENT '상세 이미지 3';

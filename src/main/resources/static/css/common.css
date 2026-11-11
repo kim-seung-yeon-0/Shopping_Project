@@ -1111,3 +1111,56 @@ textarea.form-control {
     color: #2563eb !important;
     font-weight: bold;
 }
+
+
+/* 상품 알레르기 선택 영역 */
+.allergy-group {
+    margin-top: 18px;
+    padding: 18px;
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.allergy-group strong {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 15px;
+    color: #333;
+}
+
+.allergy-checkbox-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.allergy-checkbox-list label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.allergy-checkbox-list label:hover {
+    background: #fff8f0;
+    border-color: #f0a35e;
+}
+
+.allergy-checkbox-list input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #e58b42;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .allergy-checkbox-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
