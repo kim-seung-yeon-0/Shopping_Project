@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
@@ -30,5 +31,17 @@ public class AdminController {
         model.addAttribute("members", memberList);
 
         return "admin/member-list";
+    }
+
+    // 회원 상세 정보 페이지 보기
+    @GetMapping("/admin/members/{id}")
+    public String adminMemberDetail(@PathVariable("id") Long id, HttpSession session, Model model) {
+        // 관리자 권한 체크
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+        if(loginUser == null || !"ADMIN".equals(loginUser.getRole())) {
+            return "redirect:/";
+        }
+
+        return "admin/member-detail";
     }
 }
