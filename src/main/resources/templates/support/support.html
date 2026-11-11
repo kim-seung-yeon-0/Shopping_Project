@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>고객센터 - Shopping_Project</title>
+	<link rel="stylesheet" th:href="@{/css/common.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="page-container" style="max-width: 900px; margin: 40px auto; padding: 20px;">
+	<h2>📞 고객센터 및 자주 묻는 질문 (FAQ)</h2>
+	<hr style="margin: 20px 0;">
+	
+	<div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+		<h3 style="margin-bottom: 10px;">고객 만족 센터</h3>
+		<p style="font-size: 20px; font-weight: bold; color: #2563eb; margin-bottom: 5px;">1588-0000</p>
+		<p class="text-muted mb-0">평일 09:00 ~ 18:00 (점심시간 12:00 ~ 13:00 / 주말 및 공휴일 휴무)</p>
+	</div>
+	
+	<h3>자주 묻는 질문 (FAQ)</h3>
+	<ul style="line-height: 2; margin-top: 10px;">
+		<li><strong>Q. 주문한 상품은 언제 배송되나요?</strong><br>A. 평일 오후 2시 이전 결제 완료 건은 당일 출고됩니다.</li>
+		<li><strong>Q. 교환 및 반품은 어떻게 하나요?</strong><br>A. 마이페이지 > 주문목록/배송조회에서 신청하실 수 있습니다.</li>
+	</ul>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

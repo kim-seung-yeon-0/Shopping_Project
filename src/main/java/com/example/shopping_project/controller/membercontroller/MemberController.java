@@ -210,7 +210,10 @@ public class MemberController {
 
     // 1106 위시리스트 연결 경로 추가
     @GetMapping("/mypage/wishlist")
-    public String mypageWishlistForward() {
+    public String mypageWishlistForward(Model model) {
+        model.addAttribute("currentMenu", "wishlist");
+        model.addAttribute("activeTab", "wishlist");
+
         return "forward:/wishlist";
     }
 
