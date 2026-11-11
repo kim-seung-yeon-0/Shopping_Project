@@ -52,6 +52,7 @@ public class CartItemController {
     public ResponseEntity<String> addCart(
             @RequestParam("productId") Long productId,
             @RequestParam(name = "quantity", defaultValue = "1") int quantity,
+            @RequestParam(name = "force", defaultValue = "false") boolean force, // 💡 알레르기 경고 무시하고 강제 담기 여부 파라미터 추가
             @SessionAttribute(name = "loginUser", required = false) MemberEntity loginUser) {
 
         if (loginUser == null) {
@@ -59,10 +60,10 @@ public class CartItemController {
         }
 
         try {
-            // 서비스에서 알레르기 경고 문구(또는 null)를 받음
-            String warningMessage = cartItemService.addCart(loginUser.getId(), productId, quantity);
+            // 서비스로 회원 ID, 상품 ID, 수량과 함께 force 플래그를 전달
+            String warningMessage = cartItemService.addCart(loginUser.getId(), productId, quantity, force);
 
-            // 경고 문구가 존재하면 그대로 응답
+            // 경고 문구가 존재하면(아직 강제 담기 동의를 안 한 상태면) 경고 메시지 리턴 (DB 저장 안 됨)
             if (warningMessage != null) {
                 return ResponseEntity.ok(warningMessage);
             }
@@ -91,6 +92,5 @@ public class CartItemController {
         cartItemService.removeCartItem(cartItemId);
         return "redirect:/cart";
     }
-
 
 }
