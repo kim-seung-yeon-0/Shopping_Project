@@ -4,7 +4,9 @@ import java.util.List;
 import com.example.shopping_project.dto.memberdto.MemberJoinDto;
 import com.example.shopping_project.dto.memberdto.MemberLoginDto;
 import com.example.shopping_project.entity.memberentity.MemberEntity;
+import com.example.shopping_project.entity.petentity.PetEntity;
 import com.example.shopping_project.repository.memberrepository.MemberRepository;
+import com.example.shopping_project.repository.petrepository.PetRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,7 @@ public class MemberService {
 
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PetRepository petRepository;
 
     // 회원가입
     public void join(MemberJoinDto dto) {
@@ -76,10 +79,20 @@ public class MemberService {
         return memberRepository.findByUsername(username);
     }
 
-    // 회원 탈퇴
+    // 회원 탈퇴 (회원이 등록한 펫 먼저 삭제 후 회원 삭제 : 외래키 설정을 건드리지않고 자바 코드 안에서 순서대로 삭제)
     public void deleteMember(String username) {
         MemberEntity member = memberRepository.findByUsername(username);
+
         if(member != null) {
+            // 회원이 등록한 반려동물 목록을 가져옴
+            List<PetEntity> pets = petRepository.findByMemberId(member.getId());
+
+            // 만약 등록한 펫이 있다면 전부 삭제
+            if(pets != null && !pets.isEmpty()) {
+                petRepository.deleteAll(pets);
+            }
+
+            // 펫을 다 지운 후 안전하게 회원 삭제
             memberRepository.delete(member);
         }
     }
@@ -125,5 +138,19 @@ public class MemberService {
     // ID 중복 관련 메서드
     public boolean checkUsernameDuplicate(String username) {
         return memberRepository.existsByUsername(username);
+    }
+
+    // ID(PK)로 회원 찾기 (관리자 상세 조회용)
+    public MemberEntity findById(Long id) {
+        // ID로 회원 찾기 -> 못 찾으면 null
+        MemberEntity member = memberRepository.findById(id).orElse(null);
+
+        // 만약 회원이 없다면(null이면) 에러 발생
+        if (member == null) {
+            throw new IllegalArgumentException("존재하지 않는 회원입니다. ID: " + id);
+        }
+
+        // 회원이 있으면 그 회원 정보를 그대로 돌려줌
+        return member;
     }
 }
