@@ -1,9 +1,10 @@
-
 package com.example.shopping_project.service.cartitem;
 
 import com.example.shopping_project.entity.cartitem.CartItemEntity;
+import com.example.shopping_project.entity.petentity.PetEntity;
 import com.example.shopping_project.entity.productentity.ProductEntity;
 import com.example.shopping_project.repository.cartitem.CartItemRepository;
+import com.example.shopping_project.repository.petrepository.PetRepository;
 import com.example.shopping_project.repository.productrepository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,10 +23,10 @@ public class CartItemService {
 
     private final CartItemRepository cartItemRepository;
     private final ProductRepository productRepository;
+    private final PetRepository petRepository; // 1. 펫 리포지토리 주입 추가
 
-    // 장바구니 담기
     @Transactional
-    public void addCart(Long memberId, Long productId, int quantity) {
+    public String addCart(Long memberId, Long productId, int quantity) {
 
         if (quantity <= 0) {
             throw new IllegalArgumentException("수량은 1개 이상이어야 합니다.");
@@ -34,22 +35,45 @@ public class CartItemService {
         ProductEntity product = productRepository.findById(productId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 상품입니다."));
 
-
         Optional<CartItemEntity> existingItem = cartItemRepository.findByMemberIdAndProduct_ProductId(memberId, productId);
 
-        // 💡 1. 최종적으로 담게 될 총 수량 계산 (기존 장바구니 수량 + 이번에 추가할 수량)
         int currentCartQuantity = existingItem.map(CartItemEntity::getQuantity).orElse(0);
         int totalQuantity = currentCartQuantity + quantity;
 
-        // 💡 2. 재고 초과 여부 서버 검증
+        // 기존 재고 검증 로직 (그대로 유지)
         if (product.getStock() < totalQuantity) {
             throw new IllegalArgumentException("재고가 부족합니다. (현재 남은 재고: " + product.getStock() + "개)");
         }
 
+        // ==========================================
+        // 🐾 [추가된 부분] 내 정보(반려동물) 알레르기 성분 대조 로직
+        // ==========================================
+        List<PetEntity> pets = petRepository.findByMemberId(memberId);
+        StringBuilder warningMsg = new StringBuilder();
 
+        for (PetEntity pet : pets) {
+            if (Boolean.TRUE.equals(pet.getHasAllergy()) && pet.getAllergyInfo() != null) {
+                String[] allergies = pet.getAllergyInfo().split(",");
+                for (String allergy : allergies) {
+                    String trimmedAllergy = allergy.trim();
+                    if (!trimmedAllergy.isEmpty()) {
+                        boolean isNameMatched = product.getProductName() != null && product.getProductName().contains(trimmedAllergy);
+                        boolean isDescMatched = product.getDescription() != null && product.getDescription().contains(trimmedAllergy);
+
+                        if (isNameMatched || isDescMatched) {
+                            warningMsg.append(String.format("⚠️ [알레르기 경고]\n반려동물 '%s'(이)가 '%s' 알레르기가 있는데, 이 상품에 해당 성분이 포함되어 있습니다!\n\n",
+                                    pet.getName(), trimmedAllergy));
+                        }
+                    }
+                }
+            }
+        }
+        // ==========================================
+
+        // 기존 장바구니 저장/수량증가 로직 (그대로 유지)
         if (existingItem.isPresent()) {
             CartItemEntity cartItem = existingItem.get();
-            cartItem.setQuantity(totalQuantity); // 계산된 총 수량 반영
+            cartItem.setQuantity(totalQuantity);
         } else {
             CartItemEntity cartItem = new CartItemEntity();
             cartItem.setMemberId(memberId);
@@ -57,6 +81,9 @@ public class CartItemService {
             cartItem.setQuantity(quantity);
             cartItemRepository.save(cartItem);
         }
+
+        // 경고 문구가 있으면 문구 반환, 없으면 null 반환
+        return warningMsg.length() > 0 ? warningMsg.toString().trim() : null;
     }
 
     // 특정 회원의 장바구니 목록 조회
@@ -71,15 +98,11 @@ public class CartItemService {
         CartItemEntity cartItem = cartItemRepository.findById(cartItemId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 장바구니 상품이 존재하지 않습니다."));
 
-
-        // 💡 연결된 상품 정보 가져오기
         ProductEntity product = cartItem.getProduct();
 
-        // 💡 변경하려는 수량이 상품 재고보다 많을 경우 예외 발생
         if (product != null && product.getStock() < quantity) {
             throw new IllegalArgumentException("재고가 부족합니다. (현재 남은 재고: " + product.getStock() + "개)");
         }
-
 
         if (quantity > 0) {
             cartItem.setQuantity(quantity);

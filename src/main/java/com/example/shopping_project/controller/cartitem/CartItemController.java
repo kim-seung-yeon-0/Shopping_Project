@@ -54,15 +54,24 @@ public class CartItemController {
             @RequestParam(name = "quantity", defaultValue = "1") int quantity,
             @SessionAttribute(name = "loginUser", required = false) MemberEntity loginUser) {
 
-        // 1. 세션에 loginUser가 없으면 비로그인 상태로 판단
         if (loginUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인 후 이용해주세요.");
         }
 
-        // 2. loginUser 객체에서 ID를 꺼내서 장바구니 서비스 호출
-        cartItemService.addCart(loginUser.getId(), productId, quantity);
+        try {
+            // 서비스에서 알레르기 경고 문구(또는 null)를 받음
+            String warningMessage = cartItemService.addCart(loginUser.getId(), productId, quantity);
 
-        return ResponseEntity.ok("장바구니에 담겼습니다.");
+            // 경고 문구가 존재하면 그대로 응답
+            if (warningMessage != null) {
+                return ResponseEntity.ok(warningMessage);
+            }
+
+            return ResponseEntity.ok("장바구니에 담겼습니다.");
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     /**

@@ -174,9 +174,9 @@
             </p>
             <p class="text-muted" th:text="|구분: ${product.petType.label}|">구분</p>
             <p class="text-muted" th:text="|재고: ${product.stock}개|">재고</p>
-            <p class="product-summary"
-               th:text="${product.description != null ? #strings.substringBefore(product.description, '【').trim() : ''}">요약</p>
-
+			<!-- 수정된 안전한 코드 -->
+			<p class="product-summary"
+			   th:text="${product.description != null and product.description.contains('【')} ? ${#strings.trim(#strings.substringBefore(product.description, '【'))} : ${product.description}">요약</p>
             <!-- 수량 선택 -->
             <div class="quantity-control">
                 <label for="quantity">수량:</label>
@@ -293,27 +293,38 @@
             method: 'POST',
             body: formData
         })
-            .then(response => {
-                if (response.status === 401) {
-                    alert('로그인이 필요한 서비스입니다.');
-                    location.href = '/login';
-                    return;
-                }
-                if (response.ok) {
-                    if (confirm('장바구니에 담겼습니다. 장바구니로 이동하시겠습니까?')) {
-                        location.href = '/cart';
-                    }
-                } else {
-                    // 💡 서버에서 보낸 에러 메시지(예: 재고 부족)가 있다면 알림창으로 출력
-                    return response.text().then(errorMessage => {
-                        alert(errorMessage || '장바구니 담기에 실패했습니다.');
-                    });
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('오류가 발생했습니다.');
-            });
+				.then(response => {
+					if (response.status === 401) {
+						alert('로그인이 필요한 서비스입니다.');
+						location.href = '/login';
+						return null;
+					}
+					return response.text().then(text => {
+						return { ok: response.ok, body: text };
+					});
+				})
+				.then(result => {
+					if (!result) return;
+					
+					if (result.ok) {
+						// 💡 서버 응답에 '알레르기 경고'가 포함되어 있다면 팝업(Confirm) 띄우기
+						if (result.body && result.body.includes('알레르기 경고')) {
+							const goCart = confirm(result.body + "\n\n그래도 장바구니에 담으시겠습니까?");
+							if (goCart) {
+								if (confirm('장바구니에 담겼습니다. 장바구니로 이동하시겠습니까?')) {
+									location.href = '/cart';
+								}
+							}
+						} else {
+							// 일반 성공 처리
+							if (confirm(result.body || '장바구니에 담겼습니다. 장바구니로 이동하시겠습니까?')) {
+								location.href = '/cart';
+							}
+						}
+					} else {
+						alert(result.body || '장바구니 담기에 실패했습니다.');
+					}
+				})
     }
 
     // 2. 찜하기 (위시리스트 토글)
