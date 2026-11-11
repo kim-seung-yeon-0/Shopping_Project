@@ -8,6 +8,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ProductDto {
 
@@ -49,6 +51,9 @@ public class ProductDto {
 
     private Boolean isActive = true;
 
+    // 알레르기 유발 성분 목록
+    private List<String> allergies = new ArrayList<>();
+
     public static ProductDto from(ProductEntity product) {
         ProductDto form = new ProductDto();
         form.productId = product.getProductId();
@@ -63,6 +68,14 @@ public class ProductDto {
         form.imageUrl2 = product.getImageUrl2();
         form.imageUrl3 = product.getImageUrl3();
         form.isActive = product.getIsActive();
+        // 저장된 알레르기 정보를 목록으로 변환
+        if (product.getAllergyInfo() != null && !product.getAllergyInfo().isBlank()) {
+            for (String allergy : product.getAllergyInfo().split(",")) {
+                if (!allergy.isBlank()) {
+                    form.allergies.add(allergy.trim());
+                }
+            }
+        }
         return form;
     }
 
@@ -160,5 +173,13 @@ public class ProductDto {
 
     public void setIsActive(Boolean active) {
         isActive = active;
+    }
+
+    public List<String> getAllergies() {
+        return allergies;
+    }
+
+    public void setAllergies(List<String> allergies) {
+        this.allergies = allergies;
     }
 }
