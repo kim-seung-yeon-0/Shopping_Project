@@ -10,10 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.HashSet;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -45,24 +42,30 @@ public class CartItemService {
             throw new IllegalArgumentException("재고가 부족합니다. (현재 남은 재고: " + product.getStock() + "개)");
         }
 
-        // ==========================================
-        // 🐾 [추가된 부분] 내 정보(반려동물) 알레르기 성분 대조 로직
-        // ==========================================
+        // 🐾 반려동물 알레르기 검사 로직 (1: 체크박스 정보 + 2: 상품 이름/설명 텍스트 감지 둘 다 검사)
         List<PetEntity> pets = petRepository.findByMemberId(memberId);
         StringBuilder warningMsg = new StringBuilder();
 
         for (PetEntity pet : pets) {
             if (Boolean.TRUE.equals(pet.getHasAllergy()) && pet.getAllergyInfo() != null) {
-                String[] allergies = pet.getAllergyInfo().split(",");
-                for (String allergy : allergies) {
-                    String trimmedAllergy = allergy.trim();
-                    if (!trimmedAllergy.isEmpty()) {
-                        boolean isNameMatched = product.getProductName() != null && product.getProductName().contains(trimmedAllergy);
-                        boolean isDescMatched = product.getDescription() != null && product.getDescription().contains(trimmedAllergy);
+                String[] petAllergies = pet.getAllergyInfo().split(",");
 
-                        if (isNameMatched || isDescMatched) {
+                for (String petAllergy : petAllergies) {
+                    String trimmedPetAllergy = petAllergy.trim();
+                    if (!trimmedPetAllergy.isEmpty()) {
+
+                        // 1. 관리자 등록 시 체크한 알레르기 정보(allergyInfo)와 비교
+                        String productAllergies = product.getAllergyInfo();
+                        boolean isCheckedMatched = productAllergies != null && productAllergies.contains(trimmedPetAllergy);
+
+                        // 2. 상품 이름 또는 상세 설명(description)에 단어가 포함되어 있는지 비교
+                        boolean isNameMatched = product.getProductName() != null && product.getProductName().contains(trimmedPetAllergy);
+                        boolean isDescMatched = product.getDescription() != null && product.getDescription().contains(trimmedPetAllergy);
+
+                        // 둘 중 하나라도 해당되면 경고 대상!
+                        if (isCheckedMatched || isNameMatched || isDescMatched) {
                             warningMsg.append(String.format("⚠️ [알레르기 경고]\n반려동물 '%s'(이)가 '%s' 알레르기가 있는데, 이 상품에 해당 성분이 포함되어 있습니다!\n\n",
-                                    pet.getName(), trimmedAllergy));
+                                    pet.getName(), trimmedPetAllergy));
                         }
                     }
                 }
@@ -86,9 +89,66 @@ public class CartItemService {
         return warningMsg.length() > 0 ? warningMsg.toString().trim() : null;
     }
 
-    // 특정 회원의 장바구니 목록 조회
+    // 특정 회원의 장바구니 목록 조회 (알레르기 경고 태그 및 툴팁 계산 포함)
     public List<CartItemEntity> getCartList(Long memberId) {
-        return cartItemRepository.findByMemberId(memberId);
+        List<CartItemEntity> cartItems = cartItemRepository.findByMemberId(memberId);
+        List<PetEntity> pets = petRepository.findByMemberId(memberId);
+
+        // 등록된 펫이 없거나 알레르기가 없으면 바로 반환
+        if (pets.isEmpty()) {
+            return cartItems;
+        }
+
+        for (CartItemEntity item : cartItems) {
+            ProductEntity product = item.getProduct();
+            if (product == null) continue;
+
+            // 💡 펫 이름별로 알레르기 성분을 묶어줄 Map
+            Map<String, List<String>> petAllergyMap = new LinkedHashMap<>();
+
+            for (PetEntity pet : pets) {
+                if (Boolean.TRUE.equals(pet.getHasAllergy()) && pet.getAllergyInfo() != null) {
+                    String[] petAllergies = pet.getAllergyInfo().split(",");
+
+                    for (String petAllergy : petAllergies) {
+                        String trimmedPetAllergy = petAllergy.trim();
+                        if (!trimmedPetAllergy.isEmpty()) {
+
+                            // 1. 관리자 체크박스 알레르기 정보
+                            String productAllergies = product.getAllergyInfo();
+                            boolean isCheckedMatched = productAllergies != null && productAllergies.contains(trimmedPetAllergy);
+
+                            // 2. 상품 이름/설명 텍스트 검사
+                            boolean isNameMatched = product.getProductName() != null && product.getProductName().contains(trimmedPetAllergy);
+                            boolean isDescMatched = product.getDescription() != null && product.getDescription().contains(trimmedPetAllergy);
+
+                            if (isCheckedMatched || isNameMatched || isDescMatched) {
+                                petAllergyMap.computeIfAbsent(pet.getName(), k -> new ArrayList<>()).add(trimmedPetAllergy);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 💡 펫 이름 요약 텍스트와 마우스 오버용 툴팁 텍스트 생성
+            if (!petAllergyMap.isEmpty()) {
+                StringBuilder displayStr = new StringBuilder();
+                StringBuilder tooltipStr = new StringBuilder("⚠️ 알레르기 상세 정보:\n");
+
+                petAllergyMap.forEach((petName, allergies) -> {
+                    String allergyJoined = String.join(", ", allergies);
+                    displayStr.append(petName).append(" ");
+                    tooltipStr.append(String.format("- %s: %s\n", petName, allergyJoined));
+                });
+
+                // 화면 표시용 (예: "🚨 나비, 루루 알레르기 주의!")
+                item.setAllergyWarning("🚨 " + displayStr.toString().trim() + " 알레르기 주의!");
+                // 툴팁 상세용
+                item.setAllergyTooltip(tooltipStr.toString().trim());
+            }
+        }
+
+        return cartItems;
     }
 
     // 장바구니 상품 수량 변경

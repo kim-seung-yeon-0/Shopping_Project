@@ -49,4 +49,27 @@ public class CartItemEntity {
     public void preUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
+
+    @Transient
+    private String allergyWarning; // 화면 표시용 알레르기 경고 문구
+
+    // 💡 마우스 오버(툴팁)용 상세 알레르기 정보 (DB 저장 안 함)
+    @Transient
+    private String allergyTooltip;
+
+    public String getAllergyWarning() {
+        return allergyWarning;
+    }
+
+    public void setAllergyWarning(String allergyWarning) {
+        this.allergyWarning = allergyWarning;
+    }
+
+    public String getAllergyTooltip() {
+        return allergyTooltip;
+    }
+
+    public void setAllergyTooltip(String allergyTooltip) {
+        this.allergyTooltip = allergyTooltip;
+    }
 }
