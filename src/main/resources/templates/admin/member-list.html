@@ -45,8 +45,8 @@
                     </span>
                 </td>
                 <td>
-                    <!-- 추후 강제 탈퇴나 상세 보기 기능 연결용 버튼 (공용 버튼 스타일 활용) -->
-                    <a href="#" class="btn btn-outline" style="padding: 5px 12px; font-size: 13px;">상세</a>
+                    <!-- 공용 btn 클래스를 적용하여 버튼 모양으로 출력 -->
+                    <a th:href="@{/admin/members/{id}(id=${member.id})}" class="btn btn-primary" style="padding: 5px 14px; font-size: 13px; text-decoration: none; display: inline-block;">상세</a>
                 </td>
             </tr>
 

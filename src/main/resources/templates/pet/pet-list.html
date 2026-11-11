@@ -50,19 +50,31 @@
                 <!-- 개별 명함 카드 (반복문) -->
                 <div class="product-card" style="padding: 20px; border: 1px solid #eee; border-radius: 8px; background: #fff;" th:each="pet : ${pets}">
 
-                    <!-- 동물 종류 & 이름 헤더 -->
+                    <!-- 동물 종류 & 이름 헤더 (기본형태 유지) -->
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 12px;">
                         <span style="font-size: 13px; font-weight: bold; color: #2563eb; background: #eff6ff; padding: 3px 8px; border-radius: 4px;" th:text="${pet.petType}">강아지</span>
                         <span style="font-size: 18px; font-weight: 700; color: #222;" th:text="${pet.name}">초코</span>
                     </div>
 
-                    <!-- 상세 프로필 정보 (엔티티 필드 매칭) -->
-                    <div style="font-size: 14px; color: #555; line-height: 1.8;">
-                        <p><strong>견종/묘종:</strong> <span th:text="${pet.breed}">푸들</span></p>
-                        <p><strong>생일:</strong> <span th:text="${pet.birthDate}">2022-01-01</span></p>
-                        <p><strong>성별:</strong> <span th:text="${pet.gender}">MALE</span></p>
-                        <p><strong>중성화:</strong> <span th:text="${pet.isNeutered} ? 'O' : 'X'">O</span></p>
-                        <p><strong>몸무게:</strong> <span th:text="${pet.weight}">4.5</span> kg</p>
+                    <!-- 상세 프로필 정보 영역 + 우측 세로 발자국 배치 컨테이너 -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; position: relative;">
+
+                        <!-- 왼쪽: 상세 프로필 정보 -->
+                        <div style="font-size: 14px; color: #555; line-height: 1.8; flex-grow: 1;">
+                            <p><strong>견종/묘종:</strong> <span th:text="${pet.breed}">푸들</span></p>
+                            <p><strong>생일:</strong> <span th:text="${pet.birthDate}">2022-01-01</span></p>
+                            <p><strong>성별:</strong> <span th:text="${pet.gender}">MALE</span></p>
+                            <p><strong>중성화:</strong> <span th:text="${pet.isNeutered} ? 'O' : 'X'">O</span></p>
+                            <p><strong>몸무게:</strong> <span th:text="${pet.weight}">4.5</span> kg</p>
+                        </div>
+
+                        <!-- 오른쪽 빈 공간: 크기를 키우고 세로로 콩콩콩 걸어가는 발자국 3개 -->
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 10px 15px 0 10px; opacity: 0.6;">
+                            <img th:src="@{/images/pets/pet-paw.png}" alt="발자국" style="width: 22px; height: 22px; transform: rotate(-15deg);">
+                            <img th:src="@{/images/pets/pet-paw.png}" alt="발자국" style="width: 22px; height: 22px; transform: rotate(15deg); margin-left: 12px;">
+                            <img th:src="@{/images/pets/pet-paw.png}" alt="발자국" style="width: 22px; height: 22px; transform: rotate(-5deg);">
+                        </div>
+
                     </div>
 
                     <!-- 알러지 정보 영역 (hasAllergy가 true일 때만 표시) -->

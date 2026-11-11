@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetShop | 회원 상세 정보</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+</head>
+
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="page-container">
+
+    <div class="section" style="max-width: 800px; margin: 0 auto;">
+        <h2 class="section-title">회원 상세 정보</h2>
+        <p class="text-muted" style="margin-bottom: 25px;">선택한 회원의 상세 정보를 확인하고 관리할 수 있습니다.</p>
+
+        <!-- 회원 정보 테이블 폼 -->
+        <div style="background: #fff; padding: 30px; border-radius: 8px; border: 1px solid #e5e7eb; margin-bottom: 20px;">
+            <table class="table" style="margin-bottom: 0;">
+                <tr>
+                    <th style="width: 25%; background-color: #f9fafb;">회원번호</th>
+                    <td th:text="${member.id}">1</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #f9fafb;">아이디</th>
+                    <td th:text="${member.username}">user123</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #f9fafb;">이름</th>
+                    <td th:text="${member.name}">홍길동</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #f9fafb;">이메일</th>
+                    <td th:text="${member.email}">user@test.com</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #f9fafb;">전화번호</th>
+                    <td th:text="${member.phone}">010-1234-5678</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #f9fafb;">우편번호</th>
+                    <td th:text="${member.zipcode}">12345</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #f9fafb;">주소</th>
+                    <td th:text="${member.address} + ' ' + ${member.addressDetail}">서울시 강남구 ...</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #f9fafb;">권한</th>
+                    <td>
+                        <span th:text="${member.role}"
+                              th:style="${member.role == 'ADMIN'} ? 'color: #2563eb; font-weight: 700;' : 'color: #333;'">
+                            USER
+                        </span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 하단 버튼 영역 -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px;">
+
+            <!-- 목록으로 돌아가기 버튼 -->
+            <a th:href="@{/admin/members}" class="btn btn-secondary">회원 목록으로</a>
+
+            <!-- 1. 일반 회원(USER)일 때만 강제 탈퇴 버튼 노출 -->
+            <form th:if="${member.role != 'ADMIN'}" th:action="@{/admin/members/delete/{id}(id=${member.id})}" method="post" onsubmit="return confirm('정말 이 회원을 강제 탈퇴시키겠습니까?');" style="margin: 0;">
+                <button type="submit" class="btn btn-danger" style="cursor: pointer;">회원 강제 탈퇴</button>
+            </form>
+
+            <!-- 2. 관리자(ADMIN)일 경우 탈퇴 버튼 대신 보호 문구 노출 -->
+            <div th:if="${member.role == 'ADMIN'}" style="color: #dc2626; font-weight: 600; font-size: 14px;">
+                🛡️ 관리자 계정은 탈퇴시킬 수 없습니다.
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>
