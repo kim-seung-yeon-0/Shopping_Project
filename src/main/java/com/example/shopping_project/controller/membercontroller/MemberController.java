@@ -30,6 +30,7 @@ public class MemberController {
     private final ReviewService reviewService;
     private final OrderService orderService;
     private final AddressService addressService;
+    private final PetService petService;
 
     // 회원가입 페이지
     @GetMapping("/signup")
@@ -182,8 +183,6 @@ public class MemberController {
 
         model.addAttribute("member", loginUser);
 
-        model.addAttribute("currentMenu", "member");
-
         return "member/member-info";
     }
 
@@ -202,18 +201,14 @@ public class MemberController {
                 reviewService.getMyReviewList(loginUser.getId());
 
         model.addAttribute("reviews", reviews);
-        model.addAttribute("activeTab", "reviews");    // 오른쪽 화면용
-        model.addAttribute("currentMenu", "reviews");  // 사이드바 불빛용
+        model.addAttribute("activeTab", "reviews");
 
         return "member/mypage";
     }
 
     // 1106 위시리스트 연결 경로 추가
     @GetMapping("/mypage/wishlist")
-    public String mypageWishlistForward(Model model) {
-        model.addAttribute("currentMenu", "wishlist");
-        model.addAttribute("activeTab", "wishlist");
-
+    public String mypageWishlistForward() {
         return "forward:/wishlist";
     }
 
@@ -233,9 +228,23 @@ public class MemberController {
 
         model.addAttribute("orders", orders);
         model.addAttribute("activeTab", "order");
-        model.addAttribute("currentMenu", "order");
 
         return "member/mypage";
+    }
+
+    // 내 반려동물 메뉴 추가_261109
+    @GetMapping("/mypage/pets")
+    public String petList(HttpSession session, Model model) {
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if(loginUser == null) {
+            return "redirect:/login";
+        }
+
+        List<PetEntity> pets = petService.getPetsByMember(loginUser.getId());
+        model.addAttribute("pets", pets);
+
+        return "pet/pet-list";
     }
 
     // 마이페이지 배송지 관리
@@ -253,9 +262,34 @@ public class MemberController {
                 addressService.getAddressList(loginUser.getId()));
 
         model.addAttribute("activeTab", "address");
-        model.addAttribute("currentMenu", "address");
 
         return "member/mypage";
+    }
+
+    // 반려동물 등록 페이지 이동
+    @GetMapping("/mypage/pets/new")
+    public String petForm(HttpSession session) {
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if(loginUser == null) {
+            return "redirect:/login";
+        }
+
+        return "pet/pet-form";
+    }
+
+    // 반려동물 등록 저장
+    @PostMapping("/mypage/pets/add")
+    public String addPet(PetSaveDto dto, HttpSession session) {
+        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
+
+        if(loginUser == null) {
+            return "redirect:/login";
+        }
+
+        petService.registerPet(loginUser.getUsername(), dto);
+
+        return "redirect:/mypage/pets";
     }
 }
 

@@ -65,19 +65,4 @@ public class PetEntity {
         this.hasAllergy = hasAllergy;
         this.allergyInfo = allergyInfo;
     }
-
-    // 반려동물 정보 수정용 메서드
-    public void updatePet(String petType, String name, String breed, LocalDate birthDate,
-                          String gender, Boolean isNeutered, Double weight,
-                          Boolean hasAllergy, String allergyInfo) {
-        this.petType = petType;
-        this.name = name;
-        this.breed = breed;
-        this.birthDate = birthDate;
-        this.gender = gender;
-        this.isNeutered = isNeutered;
-        this.weight = weight;
-        this.hasAllergy = hasAllergy;
-        this.allergyInfo = allergyInfo;
-    }
 }

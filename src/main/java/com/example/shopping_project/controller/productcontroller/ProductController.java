@@ -1,6 +1,5 @@
 package com.example.shopping_project.controller.productcontroller;
 
-import com.example.shopping_project.entity.memberentity.MemberEntity;
 import com.example.shopping_project.entity.productentity.CategoryEntity;
 import com.example.shopping_project.entity.productentity.PetType;
 import com.example.shopping_project.entity.productentity.PriceRange;
@@ -10,9 +9,6 @@ import com.example.shopping_project.service.productservice.CategoryService;
 import com.example.shopping_project.service.productservice.ProductService;
 import com.example.shopping_project.service.review.ReviewService;
 import java.math.BigDecimal;
-
-import com.example.shopping_project.service.wishlist.WishlistService;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,18 +22,15 @@ public class ProductController {
     private final ProductService productService;
     private final CategoryService categoryService;
     private final ReviewService reviewService;
-    private final WishlistService wishlistService;
 
     public ProductController(
             ProductService productService,
             CategoryService categoryService,
-            ReviewService reviewService,
-            WishlistService wishlistService) {
+            ReviewService reviewService) {
 
         this.productService = productService;
         this.categoryService = categoryService;
         this.reviewService = reviewService;
-        this.wishlistService = wishlistService;
     }
     @GetMapping("/products")
     public String list(@RequestParam(required = false) String keyword,
@@ -75,7 +68,8 @@ public class ProductController {
     }
 
     @GetMapping("/products/{productId}")
-    public String detail(@PathVariable Long productId, HttpSession session, Model model) {
+    public String detail(@PathVariable Long productId, Model model) {
+
         model.addAttribute("product",
                 productService.getActiveProduct(productId));
 
@@ -90,16 +84,6 @@ public class ProductController {
         // 리뷰 개수
         model.addAttribute("reviewCount",
                 reviewService.getReviewCount(productId));
-
-        MemberEntity loginUser = (MemberEntity) session.getAttribute("loginUser");
-        boolean isWished = false;
-
-        if (loginUser != null) {
-            isWished = wishlistService.checkIsWished(loginUser.getId(), productId);
-        }
-
-        // 타임리프로 찜 여부 전달
-        model.addAttribute("isWished", isWished);
 
         return "product/detail";
     }
