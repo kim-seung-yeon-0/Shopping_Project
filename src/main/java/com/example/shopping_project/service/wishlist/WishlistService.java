@@ -1,5 +1,4 @@
-package com.example.shopping_project.service.wishlist; // 본인 프로젝트 패키지 경로에 맞게 수정하세요
-
+package com.example.shopping_project.service.wishlist;
 import com.example.shopping_project.entity.memberentity.MemberEntity;
 import com.example.shopping_project.entity.productentity.ProductEntity;
 import com.example.shopping_project.entity.wishlist.Wishlist;
@@ -26,10 +25,8 @@ public class WishlistService {
      */
     public boolean toggleWishlist(Long memberId, Long productId) {
         // 이미 찜한 기록이 있는지 확인
-
-        Wishlist existingWishlist = wishlistRepository.findByMemberIdAndProduct_ProductId(memberId, productId).orElse(null);
-
-
+        Wishlist existingWishlist = wishlistRepository.findByMemberIdAndProduct_ProductId(memberId, productId)
+                .orElse(null);
         if (existingWishlist != null) {
             // 이미 존재한다면 찜 취소 (삭제)
             wishlistRepository.delete(existingWishlist);
@@ -64,8 +61,6 @@ public class WishlistService {
      */
     @Transactional(readOnly = true) // 또는 그냥 @Transactional(readOnly = true)
     public boolean checkIsWished(Long memberId, Long productId) {
-        // wishlistRepository에 이미 이 조합을 찾는 메서드가 있다면 그것을 쓰셔도 되고,
-        // 없다면 아래처럼 findBy...().isPresent()로 깔끔하게 확인할 수 있습니다.
         return wishlistRepository.findByMemberIdAndProduct_ProductId(memberId, productId).isPresent();
     }
 
