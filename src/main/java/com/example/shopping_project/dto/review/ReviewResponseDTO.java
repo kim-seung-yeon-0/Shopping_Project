@@ -10,6 +10,8 @@ public class ReviewResponseDTO {
     private Integer rating;
     private String content;
     private LocalDateTime createdAt;
+    private Long productId;
+    private String imageUrl;
 
     public ReviewResponseDTO(Long reviewId, String memberName,
                              String productName, Integer rating,
@@ -45,4 +47,23 @@ public class ReviewResponseDTO {
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
+
+    // 상품 ID, 리뷰 사진 포함 생성자
+    public ReviewResponseDTO(Long reviewId, String memberName,
+                             String productName, Integer rating,
+                             String content, LocalDateTime createdAt,
+                             Long productId, String imageUrl) {
+        this(reviewId, memberName, productName, rating, content, createdAt);
+        this.productId = productId;
+        this.imageUrl = imageUrl;
+    }
+
+    public Long getProductId() {
+        return productId;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
 }

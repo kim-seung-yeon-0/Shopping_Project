@@ -92,6 +92,10 @@
             color: #333;
         }
     </style>
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon-32x32.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png}">
 </head>
 
 <body>
@@ -133,6 +137,14 @@
         <div class="info-row">
             <strong>배송 주소</strong>
             <span th:text="${order.shippingAddress}"></span>
+        </div>
+        <div class="info-row" th:if="${order.paymentMethod != null}">
+            <strong>결제 수단</strong>
+            <span th:if="${order.paidAt != null}"
+                  th:text="|${order.paymentMethod.displayName} (${#temporals.format(order.paidAt, 'yyyy-MM-dd HH:mm')} 결제)|"></span>
+            <span th:if="${order.paymentPending}"
+                  th:text="|${order.paymentMethod.displayName} (결제 대기 - 미결제)|"
+                  style="color: #d48806;"></span>
         </div>
     </section>
 
@@ -198,6 +210,51 @@
         <p th:if="${order.orderStatus.name() == 'CANCELLED'}">
             취소된 주문은 상태를 변경할 수 없습니다.
         </p>
+    </section>
+
+    <!-- 취소된 주문 정보 -->
+    <section class="detail-section" th:if="${order.orderStatus.name() == 'CANCELLED'}">
+        <h3>취소 / 환불 정보</h3>
+        <div class="info-row">
+            <strong>취소 처리</strong>
+            <span th:text="${order.cancelledBy == 'ADMIN' ? '관리자 취소' : '고객 요청 취소'}"></span>
+        </div>
+        <div class="info-row" th:if="${order.cancelledAt != null}">
+            <strong>취소 일시</strong>
+            <span th:text="${#temporals.format(order.cancelledAt, 'yyyy-MM-dd HH:mm')}"></span>
+        </div>
+        <div class="info-row">
+            <strong>취소 사유</strong>
+            <span th:text="${order.cancelReason != null ? order.cancelReason : '-'}"></span>
+        </div>
+        <div class="info-row">
+            <strong>환불</strong>
+            <span th:text="|${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')}원 환불 완료|"></span>
+        </div>
+    </section>
+
+    <!-- 관리자 주문 취소/환불 (배송 시작 전까지) -->
+    <section class="detail-section"
+             th:if="${order.orderStatus.name() == 'ORDERED' or order.orderStatus.name() == 'PREPARING'}">
+        <h3>주문 취소 / 환불</h3>
+        <p style="margin-top: 0; color: #666;">
+            품절, 배송 불가 등으로 주문을 취소합니다. 재고가 복구되고 결제 금액이 환불 처리됩니다.
+        </p>
+        <form class="status-form"
+              th:action="@{/admin/orders/{id}/cancel(id=${order.orderId})}"
+              method="post"
+              onsubmit="return confirm('이 주문을 취소하고 환불 처리하시겠습니까?');">
+            <select name="cancelReason" required>
+                <option value="상품 품절">상품 품절</option>
+                <option value="배송 불가 지역">배송 불가 지역</option>
+                <option value="고객 요청 (고객센터 접수)">고객 요청 (고객센터 접수)</option>
+                <option value="결제 확인 불가">결제 확인 불가</option>
+                <option value="기타 판매자 사정">기타 판매자 사정</option>
+            </select>
+            <button type="submit" style="background: #cf1322;">
+                취소 및 환불
+            </button>
+        </form>
     </section>
 
     <a class="back-link" th:href="@{/admin/orders}">

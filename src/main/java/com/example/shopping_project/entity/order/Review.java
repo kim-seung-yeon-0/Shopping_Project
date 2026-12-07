@@ -39,6 +39,10 @@ public class Review {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
+    // 리뷰 사진 경로 (없으면 null)
+    @Column(name = "image_url", length = 255)
+    private String imageUrl;
+
     // 작성 날짜
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -75,6 +79,15 @@ public class Review {
     public void updateReview(Integer rating, String content) {
         this.rating = rating;
         this.content = content;
+    }
+
+    // 리뷰 사진 변경 (null이면 사진 삭제)
+    public void changeImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
     }
 
     // Getter

@@ -8,6 +8,10 @@
 
     <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/order.css}">
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon-32x32.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png}">
 </head>
 <body>
 
@@ -63,7 +67,7 @@
                         </div>
 
                         <strong th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT')} + '원'"></strong>
-                        <a th:if="${order.orderStatus.name() == 'COMPLETED'}"
+                        <a th:if="${order.orderStatus.name() == 'COMPLETED' and item.productId != null}"
                            th:href="@{/reviews/product/{productId}(productId=${item.productId}, orderItemId=${item.orderItemId})}"
                            class="order-detail-btn">
                             리뷰 작성하기
@@ -78,7 +82,8 @@
                         <span>주문 상태</span>
 
                         <strong th:switch="${order.orderStatus.name()}">
-                            <span th:case="'ORDERED'" class="order-status ordered">주문 접수</span>
+                            <span th:case="'ORDERED'" class="order-status ordered"
+                                  th:text="${order.paymentPending} ? '결제 대기' : '주문 접수'">주문 접수</span>
                             <span th:case="'PREPARING'" class="order-status preparing">상품 준비 중</span>
                             <span th:case="'SHIPPING'" class="order-status shipping">배송 중</span>
                             <span th:case="'COMPLETED'" class="order-status completed">배송 완료</span>

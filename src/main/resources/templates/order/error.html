@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>안내 | PetShop</title>
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/order.css}">
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon-32x32.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png}">
+</head>
+<body>
+
+<header th:replace="~{fragments/header :: header}"></header>
+<nav th:replace="~{fragments/category-nav :: categoryNav}"></nav>
+
+<main class="container page-container">
+    <section class="order-complete-container">
+
+        <div class="order-complete-icon order-error-icon">!</div>
+
+        <h1>요청을 처리할 수 없어요</h1>
+        <p th:text="${errorMessage}">오류 메시지</p>
+
+        <div class="order-buttons">
+            <a th:if="${backUrl != null}"
+               th:href="${backUrl}"
+               class="btn btn-primary">
+                이전 화면으로
+            </a>
+
+            <a th:href="@{/orders}" class="btn btn-secondary">
+                주문 내역
+            </a>
+
+            <a th:href="@{/}" class="btn btn-secondary">
+                홈으로
+            </a>
+        </div>
+
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

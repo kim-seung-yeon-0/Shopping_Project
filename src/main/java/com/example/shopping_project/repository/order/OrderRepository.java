@@ -51,7 +51,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     long countByOrderStatusIn(List<OrderStatus> statuses);
 
     // 취소되지 않은 주문의 총 매출
-    @Query("SELECT COALESCE(SUM(o.totalPrice), 0) FROM Order o WHERE o.orderStatus <> :status")
+    // (카카오페이 결제창에서 아직 승인 안 된 주문은 제외)
+    @Query("SELECT COALESCE(SUM(o.totalPrice), 0) FROM Order o WHERE o.orderStatus <> :status"
+            + " AND (o.paymentMethod IS NULL OR o.paidAt IS NOT NULL)")
     BigDecimal getTotalSalesExcludingStatus(
             @Param("status") OrderStatus status
     );

@@ -93,6 +93,10 @@
             }
         }
     </style>
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon-32x32.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png}">
 </head>
 <body>
 
@@ -143,8 +147,17 @@
             <td>
                 <span th:text="${review.rating}"></span> / 5
             </td>
-            <td class="review-content"
-                th:text="${review.content}"></td>
+            <td class="review-content">
+                <span th:text="${review.content}"></span>
+                <a th:if="${review.imageUrl != null}"
+                   th:href="${review.imageUrl}"
+                   target="_blank"
+                   style="display: block; margin-top: 6px;">
+                    <img th:src="${review.imageUrl}"
+                         alt="리뷰 사진"
+                         style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px;">
+                </a>
+            </td>
             <td th:text="${#temporals.format(review.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
             <td>
                 <form th:action="@{/admin/reviews/{id}/delete(id=${review.reviewId})}"

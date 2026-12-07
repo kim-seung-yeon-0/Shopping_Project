@@ -121,4 +121,30 @@ public class AdminOrderController {
 
         return "redirect:/admin/orders/" + orderId;
     }
+
+    // 관리자 주문 취소/환불 (배송 시작 전까지)
+    @PostMapping("/{orderId}/cancel")
+    public String cancelOrder(
+            @PathVariable Long orderId,
+            @RequestParam(required = false) String cancelReason,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        if (!isAdmin(session)) {
+            return "redirect:/login";
+        }
+
+        try {
+            orderService.cancelOrderByAdmin(orderId, cancelReason);
+            redirectAttributes.addFlashAttribute(
+                    "message", "주문이 취소되고 환불 처리되었습니다."
+            );
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", e.getMessage()
+            );
+        }
+
+        return "redirect:/admin/orders/" + orderId;
+    }
 }

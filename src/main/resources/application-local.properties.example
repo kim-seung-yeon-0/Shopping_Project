@@ -1,0 +1,9 @@
+# 카카오 API 키 설정 (이 파일은 .gitignore 에 들어 있어서 깃에 안 올라감)
+# 키 값을 = 뒤에 붙여넣고 서버를 재시작하면 됨. 비워두면 기존 모의 결제/주소 검색만 동작.
+
+# 카카오페이 개발자센터 > 내 애플리케이션 > 앱 키 > Secret key(dev)  ("DEV" 로 시작)
+kakaopay.secret-key=
+
+# 카카오 디벨로퍼스 > 내 애플리케이션 > 앱 키 > JavaScript 키
+# (플랫폼 > Web 사이트 도메인에 http://localhost:8080 등록 필요, 카카오맵 사용 설정 ON)
+kakao.map.js-key=

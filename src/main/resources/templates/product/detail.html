@@ -109,6 +109,10 @@
             color: #888;
         }
     </style>
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon-32x32.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png}">
 </head>
 
 <body>
@@ -121,9 +125,9 @@
 
 <main class="page-container">
     <p class="crumb">
-        <a th:href="@{/}">전체상품</a>
+        <a th:href="@{/products}">전체상품</a>
         <span>/</span>
-        <a th:href="@{/(categoryId=${product.category.categoryId})}"
+        <a th:href="@{/products(categoryId=${product.category.categoryId})}"
            th:text="${product.category.categoryName}">카테고리</a>
     </p>
 
@@ -235,6 +239,12 @@
             <span th:text="| / 5.0 (리뷰 ${reviewCount}개)|">
                 / 5.0 (리뷰 0개)
             </span>
+
+            <!-- 리뷰 전체보기 (정렬, 별점 분포, 사진 리뷰) -->
+            <a th:href="@{/reviews/product/{id}(id=${product.productId})}"
+               style="margin-left: auto; color: #333; font-size: 14px;">
+                리뷰 전체보기 &gt;
+            </a>
         </div>
 
         <hr>
@@ -260,6 +270,11 @@
                th:text="${review.content}">
                 리뷰 내용
             </p>
+
+            <img th:if="${review.imageUrl != null}"
+                 th:src="${review.imageUrl}"
+                 alt="리뷰 사진"
+                 style="width: 120px; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;">
 
             <span class="review-date"
                   th:text="${#temporals.format(review.createdAt, 'yyyy-MM-dd')}">

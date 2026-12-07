@@ -132,6 +132,14 @@ CREATE TABLE IF NOT EXISTS orders (
     order_status     VARCHAR(20) NOT NULL DEFAULT 'ORDERED',
     recipient        VARCHAR(50) NOT NULL,
     shipping_address VARCHAR(255) NOT NULL,
+    payment_method   VARCHAR(20),
+    paid_at          DATETIME,
+    preparing_at     DATETIME,
+    shipping_at      DATETIME,
+    completed_at     DATETIME,
+    cancel_reason    VARCHAR(255),
+    cancelled_by     VARCHAR(10),
+    cancelled_at     DATETIME,
     ordered_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
     ON UPDATE CURRENT_TIMESTAMP,
@@ -192,6 +200,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     order_item_id   BIGINT,
     rating          TINYINT NOT NULL,
     content         TEXT,
+    image_url       VARCHAR(255),
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
                                   ON UPDATE CURRENT_TIMESTAMP,

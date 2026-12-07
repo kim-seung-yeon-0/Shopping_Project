@@ -3,6 +3,8 @@ package com.example.shopping_project.repository.review;
 import com.example.shopping_project.entity.memberentity.MemberEntity;
 import com.example.shopping_project.entity.productentity.ProductEntity;
 import com.example.shopping_project.entity.order.Review;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -32,4 +34,17 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     // 관리자 리뷰 검색 (리뷰 내용)
     List<Review> findByContentContainingIgnoreCaseOrderByCreatedAtDesc(String keyword);
+
+    // 특정 상품의 리뷰 목록 (정렬 + 페이징)
+    Page<Review> findByProduct(ProductEntity product, Pageable pageable);
+
+    // 사진이 있는 리뷰만 (정렬 + 페이징)
+    Page<Review> findByProductAndImageUrlIsNotNull(ProductEntity product, Pageable pageable);
+
+    // 사진 리뷰 개수
+    long countByProductAndImageUrlIsNotNull(ProductEntity product);
+
+    // 별점별 리뷰 개수 [rating, count]
+    @Query("SELECT r.rating, COUNT(r) FROM Review r WHERE r.product = :product GROUP BY r.rating")
+    List<Object[]> countGroupByRating(@Param("product") ProductEntity product);
 }
