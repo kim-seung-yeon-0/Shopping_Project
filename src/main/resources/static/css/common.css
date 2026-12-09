@@ -906,82 +906,6 @@ textarea.form-control {
         font-size: 22px;
     }
 
-
-    /* ========================================
-       메인 페이지 배너
-    ======================================== */
-
-    .main-banner {
-        min-height: 300px;
-        padding: 60px;
-
-        display: flex;
-        align-items: center;
-
-        background: linear-gradient(120deg, #eff6ff, #dbeafe);
-        border-radius: 15px;
-    }
-
-    .banner-content h1 {
-        margin-bottom: 15px;
-        font-size: 34px;
-        font-weight: 800;
-        color: #1e3a8a;
-    }
-
-    .banner-content p {
-        margin-bottom: 25px;
-        color: #555;
-        font-size: 16px;
-    }
-
-    .text-muted {
-        margin-top: 8px;
-        color: #888;
-        font-size: 14px;
-    }
-
-    /* 쇼핑 안내 */
-
-    .shopping-info {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
-    }
-
-    .shopping-info > div {
-        padding: 30px 20px;
-        border: 1px solid #eee;
-        border-radius: 10px;
-        text-align: center;
-        background-color: #fafafa;
-    }
-
-    .shopping-info h3 {
-        margin-bottom: 10px;
-        font-size: 18px;
-    }
-
-    .shopping-info p {
-        color: #777;
-        font-size: 14px;
-    }
-
-    @media (max-width: 600px) {
-        .main-banner {
-            min-height: 240px;
-            padding: 30px 20px;
-        }
-
-        .banner-content h1 {
-            font-size: 25px;
-        }
-
-        .shopping-info {
-            grid-template-columns: 1fr;
-        }
-    }
-
 }
 
 
@@ -1110,4 +1034,350 @@ textarea.form-control {
 .active {
     color: #2563eb !important;
     font-weight: bold;
+}
+
+
+/* 상품 알레르기 선택 영역 */
+.allergy-group {
+    margin-top: 18px;
+    padding: 18px;
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.allergy-group strong {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 15px;
+    color: #333;
+}
+
+.allergy-checkbox-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.allergy-checkbox-list label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.allergy-checkbox-list label:hover {
+    background: #fff8f0;
+    border-color: #f0a35e;
+}
+
+.allergy-checkbox-list input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #e58b42;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .allergy-checkbox-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* SAFE PET 로고 */
+.logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.logo img {
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+
+/* ========================================
+   메인 페이지 (index.html)
+   - 기존에 모바일 미디어쿼리 안에 잘못 들어가 있던 배너 스타일을 밖으로 옮기고 확장
+======================================== */
+
+.home .section {
+    margin-bottom: 64px;
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+}
+
+.section-head .section-title {
+    margin-bottom: 0;
+}
+
+.section-more {
+    color: #888;
+    font-size: 14px;
+}
+
+.section-more:hover {
+    color: #2563eb;
+}
+
+/* 메인 배너 */
+.main-banner {
+    min-height: 320px;
+    margin-bottom: 64px;
+    padding: 50px 60px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+
+    background: linear-gradient(120deg, #eff6ff, #dbeafe);
+    border-radius: 16px;
+}
+
+.banner-eyebrow {
+    margin-bottom: 10px;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.banner-content h1 {
+    margin-bottom: 15px;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #1e3a8a;
+}
+
+.banner-content p {
+    margin-bottom: 25px;
+    color: #555;
+    font-size: 16px;
+}
+
+.banner-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.banner-visual {
+    flex: 0 0 380px;
+    max-width: 40%;
+}
+
+.banner-visual img {
+    width: 100%;
+    height: auto;
+}
+
+/* 반려동물별 바로가기 */
+.pet-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.pet-shortcut {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 28px 26px;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.pet-shortcut strong {
+    font-size: 20px;
+    color: #222;
+}
+
+.pet-shortcut span {
+    color: #777;
+    font-size: 14px;
+}
+
+.pet-shortcut:hover {
+    transform: translateY(-3px);
+    border-color: #2563eb;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+}
+
+.pet-dog { background: #fff7ed; }
+.pet-cat { background: #f5f3ff; }
+.pet-common { background: #f0fdf4; }
+
+/* 카테고리 타일 */
+.category-tiles {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 16px;
+}
+
+.category-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.category-tile img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #eee;
+    transition: border-color 0.2s;
+}
+
+.category-tile:hover img {
+    border-color: #2563eb;
+}
+
+.category-tile:hover span {
+    color: #2563eb;
+}
+
+/* 베스트 순위 배지 */
+.product-thumb-wrap {
+    position: relative;
+}
+
+.rank-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 30px;
+    height: 30px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+    background: #2563eb;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* 안심 쇼핑 안내 */
+.shopping-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.shopping-info > div {
+    padding: 30px 24px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    text-align: center;
+    background-color: #fafafa;
+}
+
+.shopping-info h3 {
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.shopping-info p {
+    color: #777;
+    font-size: 14px;
+}
+
+/* 하단 안내 배너 */
+.cta-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 32px 40px;
+    border-radius: 14px;
+    background: #1e3a8a;
+    color: #fff;
+}
+
+.cta-banner h2 {
+    margin-bottom: 6px;
+    font-size: 22px;
+}
+
+.cta-banner p {
+    color: #c7d2fe;
+    font-size: 14px;
+}
+
+.cta-banner .btn-primary {
+    flex-shrink: 0;
+    background: #fff;
+    color: #1e3a8a;
+}
+
+.cta-banner .btn-primary:hover {
+    background: #eff6ff;
+}
+
+@media (max-width: 900px) {
+    .main-banner {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        padding: 36px 30px;
+    }
+
+    .banner-visual {
+        flex-basis: auto;
+        max-width: 280px;
+    }
+
+    .category-tiles {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .cta-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+    .main-banner {
+        min-height: 240px;
+        padding: 28px 20px;
+    }
+
+    .banner-content h1 {
+        font-size: 25px;
+    }
+
+    .banner-content p br {
+        display: none;
+    }
+
+    .pet-shortcuts,
+    .shopping-info {
+        grid-template-columns: 1fr;
+    }
+
+    .cta-banner {
+        padding: 26px 22px;
+    }
 }

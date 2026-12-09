@@ -103,6 +103,117 @@
             background: #f5f5f5;
         }
 
+        /* 주문 실패 메시지 */
+        .order-error-message {
+            margin-bottom: 20px;
+            padding: 14px 16px;
+            color: #c0392b;
+            background: #fff3f3;
+            border-radius: 6px;
+        }
+        /* 주소 검색 + 지도 */
+        .address-search-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .address-search-row .order-input {
+            flex: 1;
+        }
+        .address-search-button {
+            flex-shrink: 0;
+            margin-top: 8px;
+            padding: 12px 14px;
+            border: 1px solid #333;
+            border-radius: 5px;
+            background: #333;
+            color: white;
+            cursor: pointer;
+        }
+        .address-map {
+            display: none;
+            width: 100%;
+            height: 220px;
+            margin-top: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        /* 결제 수단 */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .payment-option input {
+            display: none;
+        }
+        .payment-option-box {
+            display: block;
+            padding: 16px 8px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .payment-option input:checked + .payment-option-box {
+            border-color: #333;
+            background: #f5f5f5;
+        }
+        .payment-option input:checked + .pay-kakao_pay {
+            border-color: #fee500;
+            background: #fffbd1;
+        }
+        .payment-option input:checked + .pay-naver_pay {
+            border-color: #03c75a;
+            background: #eafbf1;
+        }
+        .payment-option input:checked + .pay-toss_pay {
+            border-color: #0064ff;
+            background: #eaf2ff;
+        }
+        .payment-notice {
+            margin-top: 12px;
+            color: #888;
+            font-size: 13px;
+        }
+        /* 결제 진행 화면 */
+        .payment-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+        .payment-overlay-box {
+            width: 320px;
+            padding: 35px 25px;
+            background: white;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .payment-overlay-box h3 {
+            margin: 18px 0 8px;
+        }
+        .payment-overlay-sub {
+            color: #888;
+            font-size: 13px;
+        }
+        .payment-spinner {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto;
+            border: 5px solid #eee;
+            border-top-color: #333;
+            border-radius: 50%;
+            animation: payment-spin 0.8s linear infinite;
+        }
+        @keyframes payment-spin {
+            to { transform: rotate(360deg); }
+        }
         /* 배송지 추가 모달 */
         .address-modal {
             display: none;
@@ -144,6 +255,9 @@
         }
 
         @media (max-width: 600px) {
+            .payment-methods {
+                grid-template-columns: repeat(2, 1fr);
+            }
             .order-section {
                 padding: 16px;
             }
@@ -158,6 +272,10 @@
             }
         }
     </style>
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon-32x32.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png}">
 </head>
 
 <body>
@@ -169,10 +287,17 @@
 
     <h2>주문서 작성</h2>
 
+    <!-- 재고 부족 등 주문 실패 메시지 -->
+    <div th:if="${errorMessage != null}"
+         class="order-error-message"
+         th:text="${errorMessage}">
+    </div>
+
     <!-- 주문 form 시작 -->
     <form th:action="${isDirectPurchase} ? @{/orders/create-direct} : @{/orders/create-from-cart}"
           method="post"
-          id="orderForm">
+          id="orderForm"
+          th:data-kakaopay-enabled="${kakaoPayEnabled}">
 
         <!-- 장바구니 주문일 때만 전달 -->
         <th:block th:unless="${isDirectPurchase}">
@@ -192,6 +317,11 @@
             <input type="hidden"
                    name="quantity"
                    th:value="${buyNowQuantity}">
+
+            <input type="hidden"
+                   name="allergyConfirmed"
+                   id="allergyConfirmed"
+                   th:value="${allergyConfirmed != null ? allergyConfirmed : false}">
 
             <h3>주문 상품</h3>
 
@@ -213,6 +343,14 @@
             </div>
 
         </section>
+
+        <div th:if="${allergyWarning != null}"
+             id="allergyWarningMessage"
+             style="white-space: pre-line; color: #c0392b;
+            background: #fff3f3; padding: 15px;
+            border-radius: 6px; margin-top: 15px;"
+             th:text="${allergyWarning}">
+        </div>
 
         <!-- 장바구니 주문 상품 -->
         <section class="order-section" th:unless="${isDirectPurchase}">
@@ -281,13 +419,24 @@
             <div class="input-group">
                 <label for="shippingAddress">배송 주소</label>
 
-                <input type="text"
-                       id="shippingAddress"
-                       name="shippingAddress"
-                       class="order-input"
-                       placeholder="배송받을 주소를 입력하세요"
-                       th:value="${defaultShippingAddress}"
-                       required>
+                <div class="address-search-row">
+                    <input type="text"
+                           id="shippingAddress"
+                           name="shippingAddress"
+                           class="order-input"
+                           placeholder="주소 검색 후 상세 주소를 이어서 입력하세요"
+                           th:value="${defaultShippingAddress}"
+                           required>
+
+                    <button type="button"
+                            id="searchShippingAddress"
+                            class="address-search-button">
+                        주소 검색
+                    </button>
+                </div>
+
+                <!-- 카카오맵 배송지 미리보기 (JS 키가 있을 때만) -->
+                <div id="addressMap" class="address-map"></div>
             </div>
 
             <button type="button"
@@ -298,13 +447,49 @@
 
         </section>
 
+        <!-- 결제 수단 (모의 결제) -->
+        <section class="order-section">
+            <h3>결제 수단</h3>
+
+            <div class="payment-methods">
+                <label class="payment-option"
+                       th:each="method : ${paymentMethods}">
+                    <input type="radio"
+                           name="paymentMethod"
+                           th:value="${method.name()}"
+                           th:checked="${method == selectedPaymentMethod}">
+                    <span class="payment-option-box"
+                          th:classappend="${'pay-' + #strings.toLowerCase(method.name())}"
+                          th:text="${method.displayName}">카드</span>
+                </label>
+            </div>
+
+            <p class="payment-notice" th:if="${kakaoPayEnabled}">
+                ※ 카카오페이는 테스트 결제창이 열립니다. (실제 돈은 나가지 않아요)
+                그 외 결제수단은 발표용 모의 결제입니다.
+            </p>
+            <p class="payment-notice" th:unless="${kakaoPayEnabled}">
+                ※ 발표용 모의 결제입니다. 실제 결제는 이루어지지 않습니다.
+            </p>
+        </section>
+
         <!-- 주문 제출 버튼 -->
-        <button type="submit" class="order-submit">
-            주문하기
+        <button type="submit" class="order-submit" id="orderSubmitButton">
+            결제하기
         </button>
 
     </form>
     <!-- 주문 form 끝 -->
+
+    <!-- 결제 진행 화면 (모의 결제) -->
+    <div id="paymentOverlay" class="payment-overlay">
+        <div class="payment-overlay-box">
+            <div class="payment-spinner"></div>
+            <h3 id="paymentOverlayTitle">결제 진행 중...</h3>
+            <p id="paymentOverlayAmount"></p>
+            <p class="payment-overlay-sub">창을 닫지 말고 잠시만 기다려 주세요.</p>
+        </div>
+    </div>
 
 
     <!-- 배송지 추가 모달: 반드시 주문 form 바깥에 위치 -->
@@ -352,10 +537,19 @@
                 <div class="input-group">
                     <label for="newZipcode">우편번호</label>
 
-                    <input type="text"
-                           id="newZipcode"
-                           name="zipcode"
-                           class="order-input">
+                    <div class="address-search-row">
+                        <input type="text"
+                               id="newZipcode"
+                               name="zipcode"
+                               class="order-input"
+                               placeholder="우편번호 검색을 눌러주세요">
+
+                        <button type="button"
+                                id="searchNewAddress"
+                                class="address-search-button">
+                            우편번호 검색
+                        </button>
+                    </div>
                 </div>
 
                 <div class="input-group">
@@ -411,6 +605,105 @@
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 
+<!-- 카카오(다음) 우편번호 서비스 -->
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+
+<!-- 카카오맵 (JS 키가 설정된 경우에만 로드) -->
+<script th:if="${kakaoMapJsKey != null and !#strings.isEmpty(kakaoMapJsKey)}"
+        th:src="|https://dapi.kakao.com/v2/maps/sdk.js?appkey=${kakaoMapJsKey}&libraries=services&autoload=false|"></script>
+
+<script>
+    // ===== 주소 검색 + 카카오맵 미리보기 =====
+    let addressMapState = null;
+
+    // 주소로 좌표를 찾아 지도에 표시 (카카오맵 키가 없으면 아무것도 안 함)
+    function showAddressOnMap(address) {
+        if (!address || typeof kakao === "undefined" || !kakao.maps) {
+            return;
+        }
+
+        kakao.maps.load(function () {
+            const container = document.getElementById("addressMap");
+            const geocoder = new kakao.maps.services.Geocoder();
+
+            geocoder.addressSearch(address, function (result, status) {
+                if (status !== kakao.maps.services.Status.OK || !result.length) {
+                    container.style.display = "none";
+                    return;
+                }
+
+                const position = new kakao.maps.LatLng(result[0].y, result[0].x);
+                container.style.display = "block";
+
+                if (!addressMapState) {
+                    const map = new kakao.maps.Map(container, {
+                        center: position,
+                        level: 3
+                    });
+                    const marker = new kakao.maps.Marker({ position: position, map: map });
+                    addressMapState = { map: map, marker: marker };
+                } else {
+                    addressMapState.map.relayout();
+                    addressMapState.map.setCenter(position);
+                    addressMapState.marker.setPosition(position);
+                }
+            });
+        });
+    }
+
+    // 우편번호 검색 팝업 열기
+    function openPostcode(onSelect) {
+        if (typeof daum === "undefined" || !daum.Postcode) {
+            alert("주소 검색 서비스를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");
+            return;
+        }
+
+        new daum.Postcode({
+            oncomplete: function (data) {
+                const baseAddress = data.roadAddress || data.jibunAddress;
+                onSelect(data.zonecode, baseAddress);
+            }
+        }).open();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // 주문서 배송 주소 검색
+        const shippingInput = document.getElementById("shippingAddress");
+        const addressSelectBox = document.getElementById("addressSelect");
+
+        document.getElementById("searchShippingAddress")
+            .addEventListener("click", function () {
+                openPostcode(function (zonecode, baseAddress) {
+                    if (addressSelectBox) {
+                        addressSelectBox.value = "";   // 직접 입력으로 전환
+                    }
+                    shippingInput.value = "[" + zonecode + "] " + baseAddress + " ";
+                    shippingInput.focus();
+                    shippingInput.setSelectionRange(
+                        shippingInput.value.length, shippingInput.value.length);
+                    showAddressOnMap(baseAddress);
+                });
+            });
+
+        // 새 배송지 모달 우편번호 검색
+        document.getElementById("searchNewAddress")
+            .addEventListener("click", function () {
+                openPostcode(function (zonecode, baseAddress) {
+                    document.getElementById("newZipcode").value = zonecode;
+                    document.getElementById("newAddress").value = baseAddress;
+                    document.getElementById("newAddressDetail").focus();
+                });
+            });
+
+        // 처음 들어왔을 때 기본 배송지를 지도에 표시
+        if (addressSelectBox && addressSelectBox.value) {
+            const selected = addressSelectBox.options[addressSelectBox.selectedIndex];
+            showAddressOnMap(selected.dataset.address);
+        }
+    });
+</script>
+
 <script>
     document.addEventListener("DOMContentLoaded", function () {
 
@@ -424,6 +717,37 @@
 
         const addForm = document.getElementById("addressAddForm");
         const errorMessage = document.getElementById("addressError");
+
+        // 서버에서 알레르기 경고와 함께 주문서를 다시 보여준 경우
+        const orderForm = document.getElementById("orderForm");
+        const allergyConfirmedInput =
+            document.getElementById("allergyConfirmed");
+
+        if (orderForm && allergyConfirmedInput) {
+
+            orderForm.addEventListener("submit", function (event) {
+
+                const warningElement =
+                    document.getElementById("allergyWarningMessage");
+
+                // 서버 재검사에서 경고가 확인된 경우에만 추가 확인
+                if (warningElement
+                    && allergyConfirmedInput.value !== "true") {
+
+                    const confirmed = confirm(
+                        warningElement.textContent
+                        + "\n그래도 구매하시겠습니까?"
+                    );
+
+                    if (!confirmed) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    allergyConfirmedInput.value = "true";
+                }
+            });
+        }
 
         // 배송지 주소 문자열 만들기
         function makeFullAddress(zipcode, address, detail) {
@@ -443,6 +767,8 @@
                 option.dataset.address,
                 option.dataset.detail
             );
+
+            showAddressOnMap(option.dataset.address);
         }
 
         // 배송지 선택 변경
@@ -461,6 +787,71 @@
         }
 
         addressSelect.addEventListener("change", handleAddressChange);
+
+        // 모의 결제 진행 화면 → 잠시 후 실제 주문 전송
+        const paymentOverlay = document.getElementById("paymentOverlay");
+        const paymentTitle = document.getElementById("paymentOverlayTitle");
+        const paymentAmount = document.getElementById("paymentOverlayAmount");
+        const submitButton = document.getElementById("orderSubmitButton");
+        let paymentInProgress = false;
+
+        if (orderForm && paymentOverlay) {
+            orderForm.addEventListener("submit", function (event) {
+
+                // 알레르기 확인에서 취소했거나 이미 결제 중이면 중단
+                if (event.defaultPrevented || paymentInProgress) {
+                    event.preventDefault();
+                    return;
+                }
+
+                event.preventDefault();
+                paymentInProgress = true;
+                submitButton.disabled = true;
+
+                const checked = orderForm.querySelector(
+                    'input[name="paymentMethod"]:checked');
+                const methodName = checked
+                    ? checked.nextElementSibling.textContent.trim()
+                    : "카드";
+                const totalElement = document.querySelector(
+                    ".order-section .total-price strong");
+
+                // 카카오페이 실결제(테스트): 결제창으로 바로 이동
+                if (checked && checked.value === "KAKAO_PAY"
+                    && orderForm.dataset.kakaopayEnabled === "true") {
+                    paymentTitle.textContent = "카카오페이 결제창으로 이동합니다...";
+                    paymentAmount.textContent = "";
+                    paymentOverlay.style.display = "flex";
+                    orderForm.submit();
+                    return;
+                }
+
+                paymentTitle.textContent = methodName + " 결제 진행 중...";
+                paymentAmount.textContent = totalElement
+                    ? "결제 금액 " + totalElement.textContent.trim()
+                    : "";
+                paymentOverlay.style.display = "flex";
+
+                setTimeout(function () {
+                    paymentTitle.textContent = "결제 승인 완료!";
+                }, 1200);
+
+                setTimeout(function () {
+                    orderForm.submit();
+                }, 1800);
+            });
+        }
+
+        // 뒤로가기로 돌아왔을 때 결제 화면 초기화
+        window.addEventListener("pageshow", function () {
+            paymentInProgress = false;
+            if (submitButton) {
+                submitButton.disabled = false;
+            }
+            if (paymentOverlay) {
+                paymentOverlay.style.display = "none";
+            }
+        });
 
 
         // 모달 열기

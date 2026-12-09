@@ -5,9 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title th:text="${pageTitle} + ' | PetShop'">상품 목록</title>
+    <title th:text="${pageTitle} + ' | SafePet'">상품 목록</title>
 
     <link rel="stylesheet" th:href="@{/css/common.css}">
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon-32x32.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png}">
 </head>
 
 <body>
@@ -30,7 +34,11 @@
             </div>
         </div>
 
-        <p class="empty-state" th:if="${result.totalElements == 0}">조건에 맞는 상품이 없습니다.</p>
+        <div class="empty-state" th:if="${result.totalElements == 0}">
+            <p>조건에 맞는 상품이 없습니다.</p>
+            <p class="text-muted">카테고리·동물·금액 조건을 넓히거나 초기화해 보세요.</p>
+            <a class="btn btn-outline" th:href="@{/products}">필터 초기화</a>
+        </div>
 
         <section class="product-grid" th:if="${result.totalElements > 0}">
             <article class="product-card" th:each="product : ${result.content}">

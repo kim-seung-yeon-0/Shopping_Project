@@ -5,9 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>PetShop | 반려동물 쇼핑몰</title>
+    <title>SafePet | 반려동물을 위한 안전하고 행복한 쇼핑</title>
 
     <link rel="stylesheet" th:href="@{/css/common.css}">
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon-32x32.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png}">
 </head>
 
 <body>
@@ -18,28 +22,115 @@
 <!-- 공통 카테고리 -->
 <nav th:replace="~{fragments/category-nav :: categoryNav}"></nav>
 
-<!-- 메인: 왼쪽 필터 + 바로 상품 목록 -->
-<main class="container page-container shop-layout">
+<main class="container page-container home">
 
-    <aside th:replace="~{fragments/product-filter-sidebar :: productFilterSidebar}"></aside>
-
-    <div class="shop-content">
-        <div class="product-list-head">
-            <div>
-                <h1 class="section-title">우리 아이를 위한 특별한 쇼핑</h1>
-                <p class="text-muted"
-                   th:text="|총 ${result.totalElements}개 상품 · 왼쪽 필터로 바로 찾아보세요|">총 0개 상품</p>
+    <!-- 1. 메인 배너 -->
+    <section class="main-banner">
+        <div class="banner-content">
+            <p class="banner-eyebrow">SAFE PET SHOP</p>
+            <h1>우리 아이에게<br>안전한 것만 골랐어요</h1>
+            <p>반려동물 정보를 등록하면 알레르기 성분이 든 상품을<br>장바구니와 주문 단계에서 미리 알려드려요.</p>
+            <div class="banner-actions">
+                <a class="btn btn-primary" th:href="@{/products}">전체 상품 보기</a>
+                <a class="btn btn-outline" th:if="${session.loginUser == null}" th:href="@{/signup}">회원가입하기</a>
+                <a class="btn btn-outline" th:if="${session.loginUser != null}" th:href="@{/mypage/pets}">내 반려동물 관리</a>
             </div>
         </div>
-
-        <div class="empty-state" th:if="${result.totalElements == 0}">
-            <p>조건에 맞는 상품이 없습니다.</p>
-            <p class="text-muted">카테고리·동물·금액 조건을 넓히거나 초기화해 보세요.</p>
-            <a class="btn btn-outline" th:href="@{/}">필터 초기화</a>
+        <div class="banner-visual">
+            <img th:src="@{/images/logo/logo.png}" alt="SafePet">
         </div>
+    </section>
 
-        <section class="product-grid" th:if="${result.totalElements > 0}">
-            <article class="product-card" th:each="product : ${result.content}">
+    <!-- 2. 반려동물별 바로가기 -->
+    <section class="section">
+        <h2 class="section-title">누구를 위한 쇼핑인가요?</h2>
+        <div class="pet-shortcuts">
+            <a class="pet-shortcut pet-dog" th:href="@{/products(petType='DOG')}">
+                <strong>강아지</strong>
+                <span>사료 · 간식 · 산책용품</span>
+            </a>
+            <a class="pet-shortcut pet-cat" th:href="@{/products(petType='CAT')}">
+                <strong>고양이</strong>
+                <span>사료 · 모래 · 장난감</span>
+            </a>
+            <a class="pet-shortcut pet-common" th:href="@{/products(petType='COMMON')}">
+                <strong>함께 쓰는 용품</strong>
+                <span>미용 · 위생 · 하우스</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- 3. 카테고리 -->
+    <section class="section" th:if="${categories != null and !#lists.isEmpty(categories)}">
+        <div class="section-head">
+            <h2 class="section-title">카테고리</h2>
+            <a class="section-more" th:href="@{/products}">전체보기 &rsaquo;</a>
+        </div>
+        <div class="category-tiles">
+            <a class="category-tile"
+               th:each="category : ${categories}"
+               th:href="@{/products(categoryId=${category.categoryId})}">
+                <img th:src="@{${categoryImages[category.categoryName] != null ? categoryImages[category.categoryName] : '/images/gallery/gallery-box.jpg'}}"
+                     th:alt="${category.categoryName}">
+                <span th:text="${category.categoryName}">사료</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- 4. 베스트 상품 -->
+    <section class="section" th:if="${!#lists.isEmpty(bestProducts)}">
+        <div class="section-head">
+            <h2 class="section-title">지금 많이 찾는 베스트</h2>
+            <a class="section-more" th:href="@{/products(sort='POPULAR')}">더보기 &rsaquo;</a>
+        </div>
+        <div class="product-grid">
+            <article class="product-card" th:each="product, stat : ${bestProducts}">
+                <a th:href="@{/products/{id}(id=${product.productId})}">
+                    <div class="product-thumb-wrap">
+                        <span class="rank-badge" th:if="${stat.count <= 3}" th:text="${stat.count}">1</span>
+                        <img class="product-image"
+                             th:src="@{${product.imageUrl != null and !#strings.isEmpty(product.imageUrl) ? product.imageUrl : '/images/sample.jpg'}}"
+                             th:alt="${product.productName}">
+                    </div>
+                    <div class="product-info">
+                        <p class="product-category" th:text="${product.category.categoryName}">사료</p>
+                        <h3 class="product-name" th:text="${product.productName}">상품명</h3>
+                        <p class="product-price">
+                            <span th:text="${#numbers.formatInteger(product.price, 0, 'COMMA')} + '원'">0원</span>
+                        </p>
+                    </div>
+                </a>
+            </article>
+        </div>
+    </section>
+
+    <!-- 5. 안심 쇼핑 안내 -->
+    <section class="section">
+        <h2 class="section-title">SafePet이 안심인 이유</h2>
+        <div class="shopping-info">
+            <div>
+                <h3>알레르기 성분 체크</h3>
+                <p>등록한 반려동물의 알레르기 정보와 상품 성분을 비교해 구매 전에 알려드려요.</p>
+            </div>
+            <div>
+                <h3>꼼꼼한 상품 정보</h3>
+                <p>대상 동물, 재고, 성분 정보를 한눈에 보고 우리 아이에게 맞는 상품을 고를 수 있어요.</p>
+            </div>
+            <div>
+                <h3>솔직한 구매 후기</h3>
+                <p>실제로 구매한 보호자들의 별점과 후기를 확인하고 결정하세요.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. 신상품 -->
+    <section class="section" th:if="${!#lists.isEmpty(newProducts)}">
+        <div class="section-head">
+            <h2 class="section-title">새로 들어온 상품</h2>
+            <a class="section-more" th:href="@{/products(sort='LATEST')}">더보기 &rsaquo;</a>
+        </div>
+        <div class="product-grid">
+            <article class="product-card" th:each="product : ${newProducts}">
                 <a th:href="@{/products/{id}(id=${product.productId})}">
                     <img class="product-image"
                          th:src="@{${product.imageUrl != null and !#strings.isEmpty(product.imageUrl) ? product.imageUrl : '/images/sample.jpg'}}"
@@ -50,23 +141,20 @@
                         <p class="product-price">
                             <span th:text="${#numbers.formatInteger(product.price, 0, 'COMMA')} + '원'">0원</span>
                         </p>
-                        <p class="product-stock"
-                           th:text="|재고 ${product.stock}개 · 판매 ${product.salesCount}|">재고 0개</p>
                     </div>
                 </a>
             </article>
-        </section>
+        </div>
+    </section>
 
-        <nav class="pager" th:if="${result.totalPages > 1}" aria-label="페이지">
-            <a th:if="${result.hasPrevious()}"
-               class="btn btn-outline"
-               th:href="@{/(keyword=${keyword}, categoryId=${categoryId}, petType=${petType}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, inStockOnly=${inStockOnly}, page=${result.number - 1})}">이전</a>
-            <span th:text="|${result.number + 1} / ${result.totalPages}|">1 / 1</span>
-            <a th:if="${result.hasNext()}"
-               class="btn btn-outline"
-               th:href="@{/(keyword=${keyword}, categoryId=${categoryId}, petType=${petType}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, inStockOnly=${inStockOnly}, page=${result.number + 1})}">다음</a>
-        </nav>
-    </div>
+    <!-- 7. 하단 안내 배너 -->
+    <section class="cta-banner" th:if="${session.loginUser == null}">
+        <div>
+            <h2>반려동물을 등록하고 맞춤 안심 쇼핑을 시작하세요</h2>
+            <p>회원가입 후 마이페이지에서 우리 아이 정보를 등록할 수 있어요.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/signup}">무료 회원가입</a>
+    </section>
 
 </main>
 

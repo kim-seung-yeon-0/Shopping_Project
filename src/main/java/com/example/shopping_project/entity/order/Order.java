@@ -60,6 +60,40 @@ public class Order {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    // 결제 수단 (모의 결제)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_method", length = 20)
+    private PaymentMethod paymentMethod;
+
+    // 외부 결제 거래 번호 (카카오페이 tid)
+    @Column(name = "payment_tid", length = 50)
+    private String paymentTid;
+
+    // 결제 완료 시각
+    @Column(name = "paid_at")
+    private LocalDateTime paidAt;
+
+    // 배송 단계별 시각 (주문 상세 타임라인용)
+    @Column(name = "preparing_at")
+    private LocalDateTime preparingAt;
+
+    @Column(name = "shipping_at")
+    private LocalDateTime shippingAt;
+
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+
+    // 취소 정보
+    @Column(name = "cancel_reason", length = 255)
+    private String cancelReason;
+
+    // 취소한 주체 (USER / ADMIN)
+    @Column(name = "cancelled_by", length = 10)
+    private String cancelledBy;
+
+    @Column(name = "cancelled_at")
+    private LocalDateTime cancelledAt;
+
     protected Order() {
     }
 
@@ -96,9 +130,50 @@ public class Order {
         orderItem.setOrder(this);
     }
 
-    // 주문 상태 변경
+    // 주문 상태 변경 (단계별 시각 기록)
     public void changeOrderStatus(OrderStatus orderStatus) {
         this.orderStatus = orderStatus;
+
+        LocalDateTime now = LocalDateTime.now();
+
+        switch (orderStatus) {
+            case PREPARING -> this.preparingAt = now;
+            case SHIPPING -> this.shippingAt = now;
+            case COMPLETED -> this.completedAt = now;
+            case CANCELLED -> this.cancelledAt = now;
+            default -> { }
+        }
+    }
+
+    // 결제 완료 처리 (결제 대기 중이던 주문은 주문 완료로 변경)
+    public void completePayment(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+        this.paidAt = LocalDateTime.now();
+    }
+
+    // 외부 결제(카카오페이) 승인 전 상태로 생성 (paidAt은 비워둠)
+    public void waitForPayment(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    // 결제 대기 중인지 (카카오페이 결제창에서 아직 승인 안 됨)
+    // 기존 주문은 paymentMethod가 없어서 해당 안 됨
+    public boolean isPaymentPending() {
+        return paymentMethod != null
+                && paidAt == null
+                && orderStatus != OrderStatus.CANCELLED;
+    }
+
+    // 카카오페이 거래 번호 저장
+    public void assignPaymentTid(String paymentTid) {
+        this.paymentTid = paymentTid;
+    }
+
+    // 주문 취소 (사유, 취소 주체 기록)
+    public void cancel(String reason, String cancelledBy) {
+        changeOrderStatus(OrderStatus.CANCELLED);
+        this.cancelReason = reason;
+        this.cancelledBy = cancelledBy;
     }
 
 }

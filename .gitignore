@@ -59,3 +59,9 @@ application-local.properties
 application-local.yml
 application-secret.properties
 application-secret.yml
+
+### 리뷰 업로드 사진 ###
+/uploads/
+
+### 카카오 API 키 (개인 설정) ###
+src/main/resources/application-local.properties

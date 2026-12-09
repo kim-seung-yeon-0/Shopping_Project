@@ -7,6 +7,10 @@
 
     <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/review.css}">
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon-32x32.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png}">
 </head>
 <body>
 
@@ -19,17 +23,42 @@
         <h1>상품 리뷰</h1>
         <p class="text-muted">상품을 구매한 고객들의 솔직한 리뷰입니다.</p>
 
-        <!-- 리뷰 통계 -->
-        <div class="review-summary">
-            <div>
+        <p class="review-message" th:if="${message}" th:text="${message}"></p>
+        <p class="review-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+        <!-- 리뷰 통계 + 별점 분포 -->
+        <div class="review-summary review-summary-chart">
+            <div class="review-score">
                 <span>평균 평점</span>
-                <strong th:text="${#numbers.formatDecimal(averageRating, 1, 1)} + ' / 5.0'"></strong>
+                <strong th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">0.0</strong>
+                <span class="review-score-stars">
+                    <span th:each="star : ${#numbers.sequence(1, 5)}"
+                          th:text="${star <= averageRating + 0.5 ? '★' : '☆'}"></span>
+                </span>
+                <span th:text="|리뷰 ${reviewCount}개 · 사진 ${photoReviewCount}개|"></span>
             </div>
 
-            <div>
-                <span>전체 리뷰</span>
-                <strong th:text="${reviewCount} + '개'"></strong>
+            <div class="rating-bars">
+                <div class="rating-bar-row"
+                     th:each="entry : ${ratingDistribution}"
+                     th:with="percent=${reviewCount > 0 ? (entry.value * 100.0 / reviewCount) : 0}">
+                    <span class="rating-bar-label" th:text="|${entry.key}점|">5점</span>
+                    <div class="rating-bar-track">
+                        <div class="rating-bar-fill"
+                             th:style="|width: ${percent}%|"></div>
+                    </div>
+                    <span class="rating-bar-percent"
+                          th:text="|${#numbers.formatDecimal(percent, 1, 0)}%|">0%</span>
+                    <span class="rating-bar-count"
+                          th:text="|(${entry.value})|">(0)</span>
+                </div>
             </div>
+        </div>
+
+        <!-- 이미 리뷰를 작성한 경우 -->
+        <div class="review-write-box review-done-box"
+             th:if="${orderItemId != null and alreadyReviewed}">
+            <p>이미 해당 상품의 리뷰를 작성하셨습니다. 마이페이지 &gt; 상품평 관리에서 수정할 수 있어요.</p>
         </div>
 
         <!-- 리뷰 작성 -->
@@ -38,7 +67,8 @@
             <h2>리뷰 작성하기</h2>
 
             <form th:action="@{/reviews/create}"
-                  method="post">
+                  method="post"
+                  enctype="multipart/form-data">
 
                 <input type="hidden"
                        name="productId"
@@ -59,10 +89,6 @@
                         <option value="1">★ - 별로예요</option>
                     </select>
                 </div>
-                <div class="review-write-box"
-                     th:if="${orderItemId != null and alreadyReviewed}">
-                    <p>이미 해당 상품의 리뷰를 작성하셨습니다.</p>
-                </div>
 
                 <div class="form-group">
                     <label for="content">리뷰 내용</label>
@@ -74,6 +100,18 @@
                               required></textarea>
                 </div>
 
+                <div class="form-group">
+                    <label for="reviewImage">사진 첨부 (선택, 5MB 이하)</label>
+                    <input type="file"
+                           id="reviewImage"
+                           name="image"
+                           accept="image/jpeg,image/png,image/gif,image/webp">
+                    <img id="reviewImagePreview"
+                         class="review-image-preview"
+                         alt="첨부 사진 미리보기"
+                         style="display: none;">
+                </div>
+
                 <button type="submit" class="review-submit-btn">
                     리뷰 등록
                 </button>
@@ -82,12 +120,31 @@
 
         <!-- 리뷰 목록 -->
         <div class="review-list">
-            <h2>리뷰 목록</h2>
+            <div class="review-list-header">
+                <h2>리뷰 목록</h2>
+
+                <!-- 정렬 -->
+                <div class="review-sort">
+                    <a th:href="@{/reviews/product/{id}(id=${productId}, sort='latest', orderItemId=${orderItemId})}"
+                       th:classappend="${sort == 'latest'} ? 'active'">최신순</a>
+                    <a th:href="@{/reviews/product/{id}(id=${productId}, sort='high', orderItemId=${orderItemId})}"
+                       th:classappend="${sort == 'high'} ? 'active'">별점 높은순</a>
+                    <a th:href="@{/reviews/product/{id}(id=${productId}, sort='low', orderItemId=${orderItemId})}"
+                       th:classappend="${sort == 'low'} ? 'active'">별점 낮은순</a>
+                    <a th:href="@{/reviews/product/{id}(id=${productId}, sort='photo', orderItemId=${orderItemId})}"
+                       th:classappend="${sort == 'photo'} ? 'active'">사진 리뷰</a>
+                </div>
+            </div>
 
             <div th:if="${#lists.isEmpty(reviews)}"
                  class="empty-review">
-                아직 작성된 리뷰가 없습니다.
-                <p>첫 번째 리뷰를 작성해 보세요!</p>
+                <th:block th:if="${sort == 'photo'}">
+                    아직 사진 리뷰가 없습니다.
+                </th:block>
+                <th:block th:unless="${sort == 'photo'}">
+                    아직 작성된 리뷰가 없습니다.
+                    <p>첫 번째 리뷰를 작성해 보세요!</p>
+                </th:block>
             </div>
 
             <article class="review-card"
@@ -109,17 +166,83 @@
                 <p class="review-content"
                    th:text="${review.content}"></p>
 
+                <a th:if="${review.imageUrl != null}"
+                   th:href="${review.imageUrl}"
+                   target="_blank"
+                   class="review-image-link">
+                    <img th:src="${review.imageUrl}"
+                         class="review-image"
+                         alt="리뷰 사진">
+                </a>
+
                 <div class="review-date"
                      th:text="${#temporals.format(review.createdAt, 'yyyy-MM-dd HH:mm')}">
                 </div>
 
             </article>
+
+            <!-- 페이지 이동 -->
+            <nav class="review-pagination"
+                 th:if="${reviewPage.totalPages > 1}">
+
+                <a th:if="${reviewPage.hasPrevious()}"
+                   th:href="@{/reviews/product/{id}(id=${productId}, sort=${sort}, page=${reviewPage.number - 1}, orderItemId=${orderItemId})}">
+                    &lt; 이전
+                </a>
+
+                <a th:each="i : ${#numbers.sequence(0, reviewPage.totalPages - 1)}"
+                   th:href="@{/reviews/product/{id}(id=${productId}, sort=${sort}, page=${i}, orderItemId=${orderItemId})}"
+                   th:text="${i + 1}"
+                   th:classappend="${i == reviewPage.number} ? 'active'">
+                </a>
+
+                <a th:if="${reviewPage.hasNext()}"
+                   th:href="@{/reviews/product/{id}(id=${productId}, sort=${sort}, page=${reviewPage.number + 1}, orderItemId=${orderItemId})}">
+                    다음 &gt;
+                </a>
+            </nav>
+        </div>
+
+        <div class="review-back">
+            <a th:href="@{/products/{id}(id=${productId})}">← 상품으로 돌아가기</a>
         </div>
 
     </section>
 </main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script>
+    // 첨부 사진 미리보기
+    (function () {
+        const input = document.getElementById("reviewImage");
+        const preview = document.getElementById("reviewImagePreview");
+
+        if (!input || !preview) {
+            return;
+        }
+
+        input.addEventListener("change", function () {
+            const file = input.files && input.files[0];
+
+            if (!file) {
+                preview.style.display = "none";
+                preview.removeAttribute("src");
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert("사진은 5MB 이하만 올릴 수 있습니다.");
+                input.value = "";
+                preview.style.display = "none";
+                return;
+            }
+
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+        });
+    })();
+</script>
 
 </body>
 </html>

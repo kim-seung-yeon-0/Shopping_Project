@@ -104,6 +104,10 @@
 			.cart-summary-area { width: 100%; }
 		}
 	</style>
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon-32x32.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png}">
 </head>
 <body>
 
@@ -138,7 +142,7 @@
 				</div>
 			</div>
 			
-			<!-- 💡 G마켓 3단 레이아웃 스타일 상품 카드 반복 -->
+			<!-- G마켓 3단 레이아웃 스타일 상품 카드 반복 -->
 			<div class="cart-item-card" th:each="item : ${cartItems}">
 				
 				<!-- [오른쪽 상단] X 자 삭제 버튼 폼 -->
@@ -152,14 +156,30 @@
 					<input class="form-check-input item-checkbox" type="checkbox" checked
 						   th:attr="data-price=${item.product.price}, data-quantity=${item.quantity}, data-stock=${item.product.stock}"
 						   th:id="'chk-' + ${item.id}" style="width: 20px; height: 20px; cursor: pointer;">
-					
-					<img th:src="${item.product.imageUrl != null and item.product.imageUrl != '' ? item.product.imageUrl : '/images/default-product.png'}"
-						 class="cart-image" alt="상품이미지">
+
+					<img th:src="${#strings.isEmpty(item.product.imageUrl)
+    					? '/images/sample.jpg'
+    					: item.product.imageUrl}"
+						 class="cart-image"
+						 alt="상품이미지"
+						 onerror="this.onerror=null; this.src='/images/sample.jpg';">
 				</div>
 				
-				<!-- [가운데 칸] 상품명, 가격, 재고 -->
-				<div style="flex-grow: 1; padding: 0 10px;">
-					<h5 class="mb-1 fw-semibold" style="font-size: 15px;" th:text="${item.product.productName}">상품명</h5>
+				<!-- [가운데 칸] 상품명, 가격, 재고 및 🚨 알레르기 경고 문구 -->
+				<div style="flex-grow: 1; padding: 0 15px; min-width: 0;">
+					<!-- 상품명과 알레르기 뱃지 영역 -->
+					<div class="mb-1" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+						<h5 class="mb-0 fw-semibold text-truncate" style="font-size: 15px; max-width: 60%;" th:text="${item.product.productName}">상품명</h5>
+						
+						<!-- 🚨 알레르기 뱃지 (마우스 올리면 툴팁으로 상세 성분 표시) -->
+						<span th:if="${item.allergyWarning != null}"
+							  th:title="${item.allergyTooltip}"
+							  style="color: #e63946; font-size: 11px; font-weight: bold; background-color: #ffe5e5; padding: 3px 8px; border-radius: 4px; white-space: nowrap; cursor: help;"
+							  th:text="${item.allergyWarning}">
+                     🚨 알레르기 주의!
+                 </span>
+					</div>
+					
 					<p class="cart-price text-danger mb-1"
 					   th:text="${#numbers.formatInteger(item.product.price, 3, 'COMMA') + '원'}">0원</p>
 					<small class="text-muted" th:text="'재고: ' + ${item.product.stock} + '개'">재고: 0개</small>
@@ -203,8 +223,8 @@
 					구매하기
 				</button>
 				
-				<!-- 💡 결제하기 버튼 하단 반려동물 알레르기 안내 박스 -->
-				<div class="allergy-notice-box-side">
+				<!-- 결제하기 버튼 하단 반려동물 알레르기 안내 박스 -->
+				<div class="allergy-notice-box-side mt-3">
 					<div class="d-flex align-items-center gap-1 text-danger fw-bold mb-1" style="font-size: 13px;">
 						<span>⚠️</span> <span>반려동물 알레르기 주의</span>
 					</div>

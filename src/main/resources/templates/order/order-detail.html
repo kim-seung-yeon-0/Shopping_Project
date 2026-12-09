@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -8,6 +7,10 @@
 
     <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/order.css}">
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon-32x32.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png}">
 </head>
 <body>
 
@@ -22,13 +25,69 @@
 
         <p th:if="${message}"
            th:text="${message}"
-           style="color: green;">
+           class="order-flash-message">
         </p>
 
         <p th:if="${errorMessage}"
            th:text="${errorMessage}"
-           style="color: red;">
+           class="order-flash-error">
         </p>
+
+        <!-- 배송 단계 타임라인 -->
+        <div class="order-detail-card"
+             th:with="status=${order.orderStatus.name()},
+                      step=${status == 'ORDERED' ? 1 :
+                             status == 'PREPARING' ? 2 :
+                             status == 'SHIPPING' ? 3 :
+                             status == 'COMPLETED' ? 4 : 0}">
+
+            <h2>배송 현황</h2>
+
+            <!-- 카카오페이 결제창에서 아직 결제를 마치지 않은 주문 -->
+            <div th:if="${order.paymentPending}" class="order-cancel-notice">
+                <strong>결제 대기 중</strong>
+                <p>카카오페이 결제가 아직 완료되지 않았어요. 결제를 진행하지 않을 거라면 주문을 취소해 주세요.</p>
+            </div>
+
+            <!-- 취소된 주문 -->
+            <div th:if="${status == 'CANCELLED'}" class="order-cancel-notice">
+                <strong>주문이 취소되었습니다.</strong>
+                <p th:if="${order.cancelledAt != null}"
+                   th:text="|취소 일시: ${#temporals.format(order.cancelledAt, 'yyyy-MM-dd HH:mm')}|"></p>
+                <p th:text="|취소 처리: ${order.cancelledBy == 'ADMIN' ? '판매자 취소' : '고객 요청'}|"></p>
+                <p th:if="${order.cancelReason != null}"
+                   th:text="|취소 사유: ${order.cancelReason}|"></p>
+                <p th:if="${order.paymentMethod != null}"
+                   th:text="|환불: ${order.paymentMethod.displayName}로 ${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')}원 환불 완료|"></p>
+            </div>
+
+            <!-- 진행 중인 주문 -->
+            <ol th:unless="${status == 'CANCELLED'}" class="order-timeline">
+                <li th:class="${step > 1 ? 'done' : (step == 1 ? 'done current' : '')}">
+                    <span class="timeline-dot">1</span>
+                    <strong>주문 완료</strong>
+                    <small th:text="${#temporals.format(order.orderedAt, 'MM.dd HH:mm')}"></small>
+                </li>
+                <li th:class="${step > 2 ? 'done' : (step == 2 ? 'done current' : '')}">
+                    <span class="timeline-dot">2</span>
+                    <strong>상품 준비 중</strong>
+                    <small th:if="${order.preparingAt != null}"
+                           th:text="${#temporals.format(order.preparingAt, 'MM.dd HH:mm')}"></small>
+                </li>
+                <li th:class="${step > 3 ? 'done' : (step == 3 ? 'done current' : '')}">
+                    <span class="timeline-dot">3</span>
+                    <strong>배송 중</strong>
+                    <small th:if="${order.shippingAt != null}"
+                           th:text="${#temporals.format(order.shippingAt, 'MM.dd HH:mm')}"></small>
+                </li>
+                <li th:class="${step > 4 ? 'done' : (step == 4 ? 'done current' : '')}">
+                    <span class="timeline-dot">4</span>
+                    <strong>배송 완료</strong>
+                    <small th:if="${order.completedAt != null}"
+                           th:text="${#temporals.format(order.completedAt, 'MM.dd HH:mm')}"></small>
+                </li>
+            </ol>
+        </div>
 
         <!-- 주문 기본 정보 -->
         <div class="order-detail-card">
@@ -47,19 +106,14 @@
 
             <div class="detail-info-row">
                 <span>주문 상태</span>
-                <strong th:switch="${order.orderStatus}">
-                    <span th:case="ORDERED">주문 완료</span>
-                    <span th:case="PREPARING">상품 준비 중</span>
-                    <span th:case="SHIPPING">배송 중</span>
-                    <span th:case="COMPLETED">배송 완료</span>
-                    <span th:case="CANCELLED">주문 취소</span>
+                <strong th:switch="${order.orderStatus.name()}">
+                    <span th:case="'ORDERED'">주문 완료</span>
+                    <span th:case="'PREPARING'">상품 준비 중</span>
+                    <span th:case="'SHIPPING'">배송 중</span>
+                    <span th:case="'COMPLETED'">배송 완료</span>
+                    <span th:case="'CANCELLED'">주문 취소</span>
                     <span th:case="*">확인 필요</span>
-                    <div th:if="${order.orderStatus.name() == 'CANCELLED'}"
-                         class="order-cancel-notice">
-                        <strong>주문이 취소되었습니다.</strong>
-                    </div>
                 </strong>
-
             </div>
 
         </div>
@@ -80,6 +134,10 @@
                         ×
                         <span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT')}"></span>원
                     </p>
+
+                    <p th:if="${item.productId == null}" class="text-muted">
+                        판매가 종료된 상품입니다.
+                    </p>
                 </div>
 
                 <div>
@@ -87,6 +145,7 @@
 
                     <!-- 리뷰 작성 버튼 -->
                     <div th:if="${order.orderStatus.name() == 'COMPLETED'
+                         and item.productId != null
                          and !reviewedProductIds.contains(item.productId)}">
 
                         <a th:href="@{/reviews/product/{productId}(productId=${item.productId}, orderItemId=${item.orderItemId})}"
@@ -97,7 +156,7 @@
                     </div>
 
                     <!-- 이미 리뷰 작성한 경우 -->
-                    <div th:if="${reviewedProductIds.contains(item.productId)}">
+                    <div th:if="${item.productId != null and reviewedProductIds.contains(item.productId)}">
                         <span>리뷰 작성 완료</span>
                     </div>
 
@@ -124,10 +183,20 @@
 
         </div>
 
-        <!-- 결제 금액 -->
+        <!-- 결제 정보 -->
         <div class="order-detail-card payment-card">
 
-            <h2>결제 금액</h2>
+            <h2>결제 정보</h2>
+
+            <div class="detail-info-row" th:if="${order.paymentMethod != null}">
+                <span>결제 수단</span>
+                <strong th:text="${order.paymentMethod.displayName}"></strong>
+            </div>
+
+            <div class="detail-info-row" th:if="${order.paidAt != null}">
+                <span>결제 일시</span>
+                <strong th:text="${#temporals.format(order.paidAt, 'yyyy-MM-dd HH:mm')}"></strong>
+            </div>
 
             <div class="detail-info-row">
                 <span>총 상품 금액</span>
@@ -135,7 +204,7 @@
             </div>
 
             <div class="detail-info-row total-row">
-                <span>최종 결제 금액</span>
+                <span th:text="${order.orderStatus.name() == 'CANCELLED'} ? '환불 금액' : '최종 결제 금액'">최종 결제 금액</span>
                 <strong th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')} + '원'"></strong>
             </div>
 
@@ -143,17 +212,13 @@
 
         <div class="order-detail-buttons">
 
-            <!-- 주문 취소 -->
-            <form th:if="${order.orderStatus.name() == 'ORDERED'}"
-                  th:action="@{/orders/{orderId}/cancel(orderId=${order.orderId})}"
-                  method="post"
-                  onsubmit="return confirm('정말 주문을 취소하시겠습니까?');">
-
-                <button type="submit" class="order-back-btn">
-                    주문 취소
-                </button>
-
-            </form>
+            <!-- 주문 취소 (사유 선택 모달 열기) -->
+            <button type="button"
+                    th:if="${order.orderStatus.name() == 'ORDERED'}"
+                    id="openCancelModal"
+                    class="order-back-btn">
+                주문 취소
+            </button>
 
             <a th:href="@{/orders}" class="order-back-btn">
                 주문 내역으로
@@ -165,10 +230,83 @@
 
         </div>
 
+        <p th:if="${order.orderStatus.name() == 'PREPARING'}" class="text-muted order-cancel-help">
+            상품 준비 중에는 직접 취소할 수 없어요. 고객센터로 문의해 주세요.
+        </p>
+
     </section>
 </main>
 
+<!-- 주문 취소 사유 모달 -->
+<div id="cancelModal" class="cancel-modal" th:if="${order.orderStatus.name() == 'ORDERED'}">
+    <div class="cancel-modal-content">
+        <h3>주문을 취소하시겠어요?</h3>
+        <p class="text-muted">취소 사유를 선택해 주세요. 결제 금액은 즉시 환불됩니다.</p>
+
+        <form th:action="@{/orders/{orderId}/cancel(orderId=${order.orderId})}"
+              method="post">
+
+            <label class="cancel-reason-option">
+                <input type="radio" name="cancelReason" value="단순 변심" checked>
+                단순 변심
+            </label>
+            <label class="cancel-reason-option">
+                <input type="radio" name="cancelReason" value="상품을 잘못 선택함">
+                상품을 잘못 선택함
+            </label>
+            <label class="cancel-reason-option">
+                <input type="radio" name="cancelReason" value="배송지 / 결제수단 변경">
+                배송지 / 결제수단 변경
+            </label>
+            <label class="cancel-reason-option">
+                <input type="radio" name="cancelReason" value="다른 곳에서 더 저렴하게 구매">
+                다른 곳에서 더 저렴하게 구매
+            </label>
+            <label class="cancel-reason-option">
+                <input type="radio" name="cancelReason" value="기타">
+                기타
+            </label>
+
+            <textarea name="cancelReasonDetail"
+                      class="cancel-reason-detail"
+                      maxlength="200"
+                      placeholder="추가로 남길 내용이 있으면 적어주세요. (선택)"></textarea>
+
+            <div class="cancel-modal-buttons">
+                <button type="submit" class="cancel-confirm-btn">주문 취소하기</button>
+                <button type="button" id="closeCancelModal" class="order-back-btn">닫기</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script>
+    (function () {
+        const modal = document.getElementById("cancelModal");
+        const openButton = document.getElementById("openCancelModal");
+        const closeButton = document.getElementById("closeCancelModal");
+
+        if (!modal || !openButton) {
+            return;
+        }
+
+        openButton.addEventListener("click", function () {
+            modal.style.display = "flex";
+        });
+
+        closeButton.addEventListener("click", function () {
+            modal.style.display = "none";
+        });
+
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        });
+    })();
+</script>
 
 </body>
 </html>

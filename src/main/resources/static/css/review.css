@@ -129,3 +129,181 @@
 .empty-review p {
     margin-top: 10px;
 }
+
+/* 안내 메시지 */
+.review-message {
+    margin-top: 15px;
+    padding: 12px 16px;
+    color: #16834a;
+    background: #ecf8f0;
+    border-radius: 6px;
+}
+
+.review-error {
+    margin-top: 15px;
+    padding: 12px 16px;
+    color: #c0392b;
+    background: #fff3f3;
+    border-radius: 6px;
+}
+
+.review-done-box p {
+    color: #555;
+}
+
+/* 별점 분포 그래프 */
+.review-summary-chart {
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.review-score {
+    min-width: 160px;
+    align-items: center;
+    text-align: center;
+}
+
+.review-score strong {
+    font-size: 40px;
+}
+
+.review-score-stars {
+    color: #f5a623 !important;
+    font-size: 20px !important;
+}
+
+.rating-bars {
+    flex: 1;
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px !important;
+}
+
+.rating-bar-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 10px !important;
+}
+
+.rating-bar-label {
+    width: 32px;
+    color: #555 !important;
+}
+
+.rating-bar-track {
+    flex: 1;
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.rating-bar-fill {
+    height: 100%;
+    background: #f5a623;
+    border-radius: 5px;
+    transition: width 0.6s ease;
+}
+
+.rating-bar-percent {
+    width: 40px;
+    text-align: right;
+    color: #333 !important;
+}
+
+.rating-bar-count {
+    width: 36px;
+    color: #999 !important;
+    font-size: 12px !important;
+}
+
+/* 정렬 */
+.review-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.review-list-header h2 {
+    margin-bottom: 0 !important;
+}
+
+.review-sort {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.review-sort a {
+    padding: 7px 12px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    color: #555;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.review-sort a.active {
+    border-color: #333;
+    background: #333;
+    color: #fff;
+}
+
+/* 리뷰 사진 */
+.review-image {
+    display: block;
+    width: 160px;
+    height: 160px;
+    margin-bottom: 12px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+.review-image-preview {
+    width: 140px;
+    height: 140px;
+    margin-top: 10px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+/* 페이지 이동 */
+.review-pagination {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 30px;
+}
+
+.review-pagination a {
+    min-width: 34px;
+    padding: 7px 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    color: #333;
+    text-align: center;
+    text-decoration: none;
+}
+
+.review-pagination a.active {
+    border-color: #333;
+    background: #333;
+    color: #fff;
+}
+
+.review-back {
+    margin-top: 30px;
+}
+
+.review-back a {
+    color: #555;
+    text-decoration: none;
+}

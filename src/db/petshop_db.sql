@@ -45,27 +45,56 @@ INSERT IGNORE INTO categories (category_name, display_order) VALUES
 -- pet_type: DOG / CAT / COMMON
 -- =========================================================
 CREATE TABLE IF NOT EXISTS products (
-    product_id      BIGINT AUTO_INCREMENT PRIMARY KEY,
-    category_id     BIGINT NOT NULL,
-    product_name    VARCHAR(150) NOT NULL,
-    description     TEXT,
-    price           DECIMAL(12, 2) NOT NULL,
-    stock           INT NOT NULL DEFAULT 0,
-    pet_type        VARCHAR(20) NOT NULL DEFAULT 'COMMON',
-    image_url       VARCHAR(500),
-    is_active       BOOLEAN NOT NULL DEFAULT TRUE,
+                                        product_id      BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                        category_id     BIGINT NOT NULL COMMENT '상품 카테고리 ID',
+
+                                        product_name    VARCHAR(150) NOT NULL COMMENT '상품명',
+    description     TEXT COMMENT '상품 설명',
+
+    price           DECIMAL(12, 2) NOT NULL COMMENT '상품 가격',
+    stock           INT NOT NULL DEFAULT 0 COMMENT '재고 수량',
+    sales_count     INT NOT NULL DEFAULT 0 COMMENT '누적 판매량',
+
+    pet_type        VARCHAR(20) NOT NULL DEFAULT 'COMMON'
+    COMMENT 'DOG / CAT / COMMON',
+
+    allergy_info    VARCHAR(255) DEFAULT NULL
+    COMMENT '알러지 유발 성분',
+
+    image_url       VARCHAR(500) DEFAULT NULL COMMENT '대표 이미지 URL',
+    image_url_2     VARCHAR(500) DEFAULT NULL COMMENT '상세 이미지 2',
+    image_url_3     VARCHAR(500) DEFAULT NULL COMMENT '상세 이미지 3',
+
+    is_active       BOOLEAN NOT NULL DEFAULT TRUE COMMENT '판매 활성화 여부',
+
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                                  ON UPDATE CURRENT_TIMESTAMP,
+    ON UPDATE CURRENT_TIMESTAMP,
+
     CONSTRAINT fk_products_category
-        FOREIGN KEY (category_id) REFERENCES categories(category_id),
-    CONSTRAINT chk_products_price CHECK (price >= 0),
-    CONSTRAINT chk_products_stock CHECK (stock >= 0),
-    CONSTRAINT chk_products_pet_type CHECK (pet_type IN ('DOG', 'CAT', 'COMMON')),
+    FOREIGN KEY (category_id)
+    REFERENCES categories(category_id),
+
+    CONSTRAINT chk_products_price
+    CHECK (price >= 0),
+
+    CONSTRAINT chk_products_stock
+    CHECK (stock >= 0),
+
+    CONSTRAINT chk_products_sales_count
+    CHECK (sales_count >= 0),
+
+    CONSTRAINT chk_products_pet_type
+    CHECK (pet_type IN ('DOG', 'CAT', 'COMMON')),
+
     INDEX idx_products_category (category_id),
     INDEX idx_products_name (product_name),
-    INDEX idx_products_active (is_active)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    INDEX idx_products_active (is_active),
+    INDEX idx_products_sales_count (sales_count)
+
+    ) ENGINE=InnoDB
+    DEFAULT CHARSET=utf8mb4
+    COLLATE=utf8mb4_unicode_ci;
 
 
 -- =========================================================
@@ -103,6 +132,14 @@ CREATE TABLE IF NOT EXISTS orders (
     order_status     VARCHAR(20) NOT NULL DEFAULT 'ORDERED',
     recipient        VARCHAR(50) NOT NULL,
     shipping_address VARCHAR(255) NOT NULL,
+    payment_method   VARCHAR(20),
+    paid_at          DATETIME,
+    preparing_at     DATETIME,
+    shipping_at      DATETIME,
+    completed_at     DATETIME,
+    cancel_reason    VARCHAR(255),
+    cancelled_by     VARCHAR(10),
+    cancelled_at     DATETIME,
     ordered_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
     ON UPDATE CURRENT_TIMESTAMP,
@@ -163,6 +200,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     order_item_id   BIGINT,
     rating          TINYINT NOT NULL,
     content         TEXT,
+    image_url       VARCHAR(255),
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
                                   ON UPDATE CURRENT_TIMESTAMP,

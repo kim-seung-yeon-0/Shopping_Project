@@ -307,9 +307,13 @@ public class ProductDataInitializer implements CommandLineRunner {
                 + "\n\n【주의사항】\n" + caution;
     }
 
+
     private void upsert(CategoryEntity category, String name, String description, String price,
                         int stock, int salesCount, PetType petType, String imageUrl) {
+
         String[] gallery = galleryFor(category.getCategoryName(), name, imageUrl);
+        String defaultAllergy = defaultAllergyInfo(name);
+
         productRepository.findByProductName(name).ifPresentOrElse(existing -> {
             existing.setCategory(category);
             existing.setDescription(description);
@@ -321,14 +325,49 @@ public class ProductDataInitializer implements CommandLineRunner {
             existing.setImageUrl2(gallery[1]);
             existing.setImageUrl3(gallery[2]);
             existing.setIsActive(true);
+
+            // 기존 알레르기 정보가 없을 때만 기본값 등록
+            if ((existing.getAllergyInfo() == null
+                    || existing.getAllergyInfo().isBlank())
+                    && defaultAllergy != null) {
+                existing.setAllergyInfo(defaultAllergy);
+            }
+
         }, () -> {
             ProductEntity created = new ProductEntity(
-                    category, name, description, new BigDecimal(price), stock, salesCount, petType, gallery[0]);
+                    category, name, description, new BigDecimal(price),
+                    stock, salesCount, petType, gallery[0]);
+
             created.setImageUrl2(gallery[1]);
             created.setImageUrl3(gallery[2]);
+            created.setAllergyInfo(defaultAllergy);
+
             productRepository.save(created);
         });
     }
+
+    /**
+     * 초기 상품용 테스트 알레르기 정보
+     * 실제 상품 원재료에 맞게 추후 수정 필요
+     */
+    private String defaultAllergyInfo(String productName) {
+
+        return switch (productName) {
+            case "실내묘 헤어볼 케어 사료 2kg" -> "소고기,계란";
+            case "소형견 전연령 건식사료 2kg" -> "닭고기,계란";
+            case "고양이 주식 파우치 12개입" -> "닭고기,연어";
+            case "고양이 주식캔 6개입" -> "연어";
+            case "퍼피·키튼 스타터 사료 1.5kg" -> "닭고기,우유";
+
+            case "짜먹는 츄르 참치 20개입" -> "닭고기";
+            case "짜먹는 츄르 연어 20개입" -> "연어";
+            case "강아지 져키 간식 200g" -> "소고기";
+            case "동결건조 트릿 60g" -> "닭고기";
+
+            default -> null;
+        };
+    }
+
 
     /** 대표컷 + 박스 형태 + 제품 분리컷 */
     private String[] galleryFor(String categoryName, String productName, String mainImage) {

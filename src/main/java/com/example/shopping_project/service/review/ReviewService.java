@@ -11,10 +11,17 @@ import com.example.shopping_project.repository.order.OrderItemRepository;
 import com.example.shopping_project.repository.productrepository.ProductRepository;
 import com.example.shopping_project.repository.review.ReviewRepository;
 import jakarta.persistence.EntityManager;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,20 +32,34 @@ public class ReviewService {
     private final OrderItemRepository orderItemRepository;
     private final ProductRepository productRepository;
     private final EntityManager entityManager;
+    private final ReviewImageStorage reviewImageStorage;
 
     public ReviewService(ReviewRepository reviewRepository,
                          OrderItemRepository orderItemRepository,
                          ProductRepository productRepository,
-                         EntityManager entityManager) {
+                         EntityManager entityManager,
+                         ReviewImageStorage reviewImageStorage) {
         this.reviewRepository = reviewRepository;
         this.orderItemRepository = orderItemRepository;
         this.productRepository = productRepository;
         this.entityManager = entityManager;
+        this.reviewImageStorage = reviewImageStorage;
     }
 
-    // 리뷰 작성
+    // 리뷰 작성 (사진 없이)
     public ReviewResponseDTO createReview(Long memberId,
                                           ReviewCreateRequestDTO request) {
+        return createReview(memberId, request, null);
+    }
+
+    // 리뷰 작성 (사진 첨부 가능)
+    public ReviewResponseDTO createReview(Long memberId,
+                                          ReviewCreateRequestDTO request,
+                                          MultipartFile image) {
+
+        if (request.getOrderItemId() == null) {
+            throw new IllegalArgumentException("리뷰를 작성할 주문 상품 정보가 없습니다.");
+        }
 
         // 별점 검사
         validateRating(request.getRating());
@@ -87,6 +108,9 @@ public class ReviewService {
                 request.getRating(),
                 request.getContent()
         );
+
+        // 사진 저장 (검증을 모두 통과한 뒤에 저장)
+        review.changeImageUrl(reviewImageStorage.store(image));
 
         Review savedReview = reviewRepository.save(review);
 
@@ -164,11 +188,21 @@ public class ReviewService {
                 .collect(Collectors.toList());
     }
 
-    // 리뷰 수정
+    // 리뷰 수정 (사진 변경 없이)
     public ReviewResponseDTO updateReview(Long reviewId,
                                           Long memberId,
                                           Integer rating,
                                           String content) {
+        return updateReview(reviewId, memberId, rating, content, null, false);
+    }
+
+    // 리뷰 수정 (새 사진 업로드 / 사진 삭제)
+    public ReviewResponseDTO updateReview(Long reviewId,
+                                          Long memberId,
+                                          Integer rating,
+                                          String content,
+                                          MultipartFile image,
+                                          boolean removeImage) {
 
         validateRating(rating);
 
@@ -187,6 +221,17 @@ public class ReviewService {
 
         review.updateReview(rating, content);
 
+        if (image != null && !image.isEmpty()) {
+            // 새 사진으로 교체
+            String oldImageUrl = review.getImageUrl();
+            review.changeImageUrl(reviewImageStorage.store(image));
+            reviewImageStorage.delete(oldImageUrl);
+        } else if (removeImage) {
+            // 기존 사진 삭제
+            reviewImageStorage.delete(review.getImageUrl());
+            review.changeImageUrl(null);
+        }
+
         return convertToDTO(review);
     }
 
@@ -202,6 +247,7 @@ public class ReviewService {
             throw new IllegalArgumentException("본인이 작성한 리뷰만 삭제할 수 있습니다.");
         }
 
+        reviewImageStorage.delete(review.getImageUrl());
         reviewRepository.delete(review);
     }
     // 관리자 리뷰 삭제
@@ -211,6 +257,7 @@ public class ReviewService {
                 .orElseThrow(() ->
                         new IllegalArgumentException("리뷰를 찾을 수 없습니다."));
 
+        reviewImageStorage.delete(review.getImageUrl());
         reviewRepository.delete(review);
     }
 
@@ -239,6 +286,73 @@ public class ReviewService {
         return reviewRepository.countByProduct(product);
     }
 
+    // 상품별 리뷰 목록 (정렬 + 페이징)
+    // sort: latest(최신순), high(별점 높은순), low(별점 낮은순), photo(사진 리뷰만)
+    @Transactional(readOnly = true)
+    public Page<ReviewResponseDTO> getReviewPage(Long productId,
+                                                 String sort,
+                                                 int page,
+                                                 int size) {
+
+        ProductEntity product = productRepository.findById(productId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("상품을 찾을 수 없습니다."));
+
+        Sort latest = Sort.by(Sort.Direction.DESC, "createdAt")
+                .and(Sort.by(Sort.Direction.DESC, "reviewId"));
+
+        Sort order = switch (sort == null ? "latest" : sort) {
+            case "high" -> Sort.by(Sort.Direction.DESC, "rating").and(latest);
+            case "low" -> Sort.by(Sort.Direction.ASC, "rating").and(latest);
+            default -> latest;
+        };
+
+        Pageable pageable = PageRequest.of(Math.max(page, 0), size, order);
+
+        Page<Review> reviews = "photo".equals(sort)
+                ? reviewRepository.findByProductAndImageUrlIsNotNull(product, pageable)
+                : reviewRepository.findByProduct(product, pageable);
+
+        return reviews.map(this::convertToDTO);
+    }
+
+    // 별점 분포 (5점 → 1점 순서, 리뷰가 없는 점수는 0)
+    @Transactional(readOnly = true)
+    public Map<Integer, Long> getRatingDistribution(Long productId) {
+
+        ProductEntity product = productRepository.findById(productId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("상품을 찾을 수 없습니다."));
+
+        Map<Integer, Long> distribution = new LinkedHashMap<>();
+
+        for (int rating = 5; rating >= 1; rating--) {
+            distribution.put(rating, 0L);
+        }
+
+        for (Object[] row : reviewRepository.countGroupByRating(product)) {
+            int rating = ((Number) row[0]).intValue();
+            long count = ((Number) row[1]).longValue();
+
+            if (distribution.containsKey(rating)) {
+                distribution.put(rating, count);
+            }
+        }
+
+        return distribution;
+    }
+
+    // 사진 리뷰 개수
+    @Transactional(readOnly = true)
+    public long getPhotoReviewCount(Long productId) {
+
+        ProductEntity product = productRepository.findById(productId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("상품을 찾을 수 없습니다."));
+
+        return reviewRepository.countByProductAndImageUrlIsNotNull(product);
+    }
+
     // 별점 유효성 검사
     private void validateRating(Integer rating) {
 
@@ -256,7 +370,9 @@ public class ReviewService {
                 review.getProduct().getProductName(),
                 review.getRating(),
                 review.getContent(),
-                review.getCreatedAt()
+                review.getCreatedAt(),
+                review.getProduct().getProductId(),
+                review.getImageUrl()
         );
     }
 
